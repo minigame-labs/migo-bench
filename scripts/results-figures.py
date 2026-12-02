@@ -25,10 +25,12 @@ the figure; range because MEASURING.md §7 requires publishing spread whenever
 two medians land close together.
 
 Session selection is fail-closed. MEASURING.md §3 forbids comparing across
-sessions, so this takes the newest date that has every game for both runtimes,
-and refuses to proceed if that date's rows are not one contiguous run -- two
-sessions on one day would otherwise be silently averaged into a number that
-describes neither.
+sessions, so the rows are cut into sessions where consecutive runs are more
+than 30 minutes apart, and this takes the newest session that has every game
+for both runtimes. (It used to group by date and refuse a date that held two
+sessions; a session that ran across midnight UTC -- 2026-12-01 23:36 to
+12-02 00:22 -- was then cut in two, and its second half, which happened to
+cover every cell, would have been published alone.)
 
 Usage:
   scripts/results-figures.py --json           # the figures, machine form
@@ -74,29 +76,23 @@ def load() -> tuple[str, dict, list[str]]:
     if not rows:
         sys.exit(f"FAIL: {CSV_PATH} has no rows")
 
-    by_date = collections.defaultdict(list)
-    for row in rows:
-        by_date[row["timestamp"][:10]].append(row)
+    import datetime as dt
+    def stamp(row):
+        return dt.datetime.strptime(row["timestamp"], "%Y-%m-%dT%H:%M:%SZ")
+
+    sessions = []
+    for row in sorted(rows, key=stamp):
+        if sessions and (stamp(row) - stamp(sessions[-1][-1])).total_seconds() <= 1800:
+            sessions[-1].append(row)
+        else:
+            sessions.append([row])
 
     wanted = {g for g, _, _, _ in GAMES}
-    for date in sorted(by_date, reverse=True):
-        day = by_date[date]
+    for day in reversed(sessions):
+        date = day[0]["timestamp"][:10]
         covered = {(r["game"], r["runtime"]) for r in day}
         if not all((g, rt) in covered for g in wanted for rt in ("migo", "webview")):
             continue
-
-        # Contiguity: one session, not two that happen to share a date.
-        stamps = sorted(r["timestamp"] for r in day)
-        import datetime as dt
-        parsed = [dt.datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ") for s in stamps]
-        gaps = [(b - a).total_seconds() for a, b in zip(parsed, parsed[1:])]
-        if gaps and max(gaps) > 1800:
-            sys.exit(
-                f"FAIL: {date} is not one session -- the largest gap between "
-                f"consecutive runs is {max(gaps)/60:.0f} min. Averaging across "
-                f"sessions is what MEASURING.md 3 forbids; split the file or "
-                f"pick a session explicitly."
-            )
 
         dropped = []
         kept = collections.defaultdict(lambda: collections.defaultdict(list))
@@ -108,7 +104,7 @@ def load() -> tuple[str, dict, list[str]]:
             kept[row["game"]][row["runtime"]].append(row)
         return date, kept, dropped
 
-    sys.exit("FAIL: no date in the CSV covers all three games for both runtimes")
+    sys.exit("FAIL: no session in the CSV covers all three games for both runtimes")
 
 
 def figures() -> dict:

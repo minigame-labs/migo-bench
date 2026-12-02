@@ -38,6 +38,8 @@ jobs:
       # this regenerates them and fails on any drift.
       - name: Published figures are derived from the raw rows
         run: bash scripts/test-results-figures-derived.sh
+      - name: Published figures come from one session (midnight, same-day and partial sessions)
+        run: python3 scripts/test-results-session-selection.py
 
       # What a release tag publishes, packaged on every change so a release is
       # never the first time it runs.
