@@ -46,6 +46,18 @@ def load_panels():
     less = [1 - m / w for w, m in mem.values()]
     times = [w / m for w, m in cpu.values()]
     faster = sum(m < w for w, m in ready.values())
+    # What the footnote says about game-ready is read from the data too: a game whose two ranges overlap is noise, one
+    # whose ranges are apart is a difference -- either way -- and is named. (It used to say endless-runner's game-ready
+    # was inside the noise, which the 2026-12-01 session, Migo 816-841 ms against 638-647, contradicts.)
+    global READY_NOTE
+    notes = []
+    for g in GAMES:
+        w, m = games[KEYS[g]]["webview_game_ready_ms"], games[KEYS[g]]["migo_game_ready_ms"]
+        if w["min"] <= m["max"] and m["min"] <= w["max"]:
+            notes.append(f"{g} game-ready within run-to-run noise")
+        elif m["median"] > w["median"]:
+            notes.append(f"{g} game-ready slower on Migo")
+    READY_NOTE = "; ".join(notes)
     shown = lambda data: {g: (round(w), round(m)) for g, (w, m) in data.items()}
     return [
         ("Memory", "MB PSS", f"Migo {min(less):.0%}-{max(less):.0%} less", shown(mem)),
@@ -55,6 +67,7 @@ def load_panels():
 
 
 SESSION = None
+READY_NOTE = ""
 PANELS = load_panels()
 
 THEMES = {
@@ -83,7 +96,7 @@ def svg(theme_name, t):
     o.append(f'<text x="{ML}" y="30" font-size="20" font-weight="700" '
              f'fill="{t["ink"]}">Migo vs Android System WebView</text>')
     o.append(f'<text x="{ML}" y="50" font-size="12.5" fill="{t["sub"]}">'
-             f'Same game, same device (Mate30 Pro), same script - lower is better on all three.</text>')
+             f'Same game, same device (Mate 30), same script - lower is better on all three.</text>')
     lx = W - MR - 232
     o.append(f'<rect x="{lx}" y="20" width="12" height="12" rx="3" fill="{t["webview"]}"/>')
     o.append(f'<text x="{lx+18}" y="30" font-size="12.5" fill="{t["sub"]}">WebView</text>')
@@ -124,7 +137,7 @@ def svg(theme_name, t):
                      f'text-anchor="middle" fill="{t["sub"]}">{esc(g)}</text>')
 
     o.append(f'<text x="{ML}" y="{H-16}" font-size="11" fill="{t["muted"]}">'
-             f'Median fps 60 on both sides; Endless game-ready is inside run-to-run noise. '
+             f'Median fps 60 on both sides{"; " + esc(READY_NOTE) if READY_NOTE else ""}. '
              f'Session {esc(SESSION)} - see RESULTS.</text>')
     o.append("</svg>")
     return "\n".join(o)
