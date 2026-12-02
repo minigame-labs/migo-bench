@@ -2,41 +2,40 @@
 
 > Chinese is the default; see [RESULTS.md](RESULTS.md). English mirror here.
 > Raw data: `out/results.csv` (steady), `out/stress_*.csv` (stress curve). Every row carries full provenance (Migo version, device, WebView version, timestamp, `fps_source`).
-> **Migo build under test: `release-tag:v0.9.19`** — `migo-0.9.19-android.aar` from the public release repository ([minigame-labs/migo-runtime](https://github.com/minigame-labs/migo-runtime/releases)), which anyone can *download* and byte-compare against the release artefact.
-> Raw data `out/matrix.csv` (last 18 rows: 18 interleaved cells across three rounds, **every one through the thermal gate, zero failed cells**, each proved to be drawing before it was measured — MEASURING.md section 11). Reduction fixed by `scripts/matrix-summary.py` (median + retained range).
+> **Migo build under test: `release-tag:v0.9.20`** — `migo-0.9.20-android.aar` from the public release repository ([minigame-labs/migo-runtime](https://github.com/minigame-labs/migo-runtime/releases)), which anyone can *download* and byte-compare against the release.
+> Raw data `out/matrix.csv` (last 18 rows: 18 interleaved cells across three rounds, **every one through the thermal gate, zero failed cells**, each proved to be drawing before it was measured — MEASURING.md section 11). Reduction fixed by `scripts/matrix-summary.py` (median, range kept).
 > Test build: Migo **release** (opt-z + LTO, the shipping config), host configured as a product would ship it (`setDebugEnabled(false)`).
-> **Sections 1 and 3 were re-measured on 2026-11-19 (UTC) against v0.9.19**; the harness record and how to read it are in section 9.4. Sections 4 (heavy load), 10 (C ABI host), 11 (iOS) and 12 (macOS) are earlier sessions, each dated where it appears. Three things to know:
+> **Sections 1 and 3 were re-measured on 2026-12-01/02 (UTC, one continuous run across midnight) against v0.9.20**; the harness record and how to read it are in section 9.5. Sections 4 (heavy load), 10 (C ABI host), 11 (iOS) and 12 (macOS) are earlier sessions, each dated where it appears. Four things to know:
 >
-> 1. **The generated headline counts startup as faster on all six measurements; two of those are not quoted**: canvasmark game-ready (−35 ms, under the ~50 ms noise floor of MEASURING.md §4b) and endless-runner game-ready (−134 ms, but that measurement has never resolved a version difference, and section 7 lists it as not quotable).
-> 2. **From this session on, the WebView arm no longer carries a layer the test app added** (MEASURING.md §7). Every earlier session's WebView shell set `LAYER_TYPE_HARDWARE` on its WebView, so each frame was rendered offscreen and composited again -- a step a WebView in an ordinary app does not have. Back to back on the same device it cost the WebView about 24 MB of PSS and about 6 points of CPU per game, at the same fps, so section 9.3 and earlier overstate the memory advantage (that session reads "47–58% less", this one "45–56% less"). Ratios hold within a session only (section 5.2); the absolute values also drift between sessions.
-> 3. **The C ABI host on Android** (no Java; links the released `migo-<v>-capi-android-arm64.tar.gz`) against the Java SDK in one session: no material regression, section 10 (v0.9.9).
+> 1. **endless-runner's memory lead is much smaller than in the v0.9.19 session (−45% → −27%), for an engine reason, and the right way round**: on a GLES 3 driver v0.9.19 never allocated WebGL `DEPTH_STENCIL` renderbuffers (the driver refused the unsized format: no storage, an incomplete framebuffer), and Phaser 3 asks for one on every full-frame render target. v0.9.20 allocates them as `DEPTH24_STENCIL8` (migo-engine #912; WebView allocates them too), some 60 MB more GPU memory. That part of v0.9.19's "saving" was a defect. The on-device bisection is in section 9.5.
+> 2. **Startup: the generated headline has five of six faster; endless-runner first frame (−39 ms) is under the ~50 ms noise floor and not quoted; endless-runner game-ready is 27% slower on Migo** (816–841 ms against WebView's 638–647 ms over three rounds, no overlap), reported as it is. It is not a v0.9.20 regression: same-day alternating runs read v0.9.19 755–776 ms and v0.9.20 680–801 ms; this cell drifts a lot between sessions (the 11-19 session read v0.9.19 at 531 ms), section 7.
+> 3. **The matrix run just before this session was excluded, its rows kept**: every Migo cell of it read 25–33 MB more PSS, and neither the immediate repeat (this session) nor same-day A/B runs reproduced it; the cause was not found. Its 18 rows are in `out/excluded_matrix_20261201T213940Z.csv`; the reasoning is in section 9.5.
+> 4. **The C ABI host on Android** (no Java; links the released `migo-<v>-capi-android-arm64.tar.gz`) against the Java SDK in one session: no material regression, section 10 (v0.9.9). Since section 9.4 the WebView arm carries no layer the test app added (MEASURING.md §7).
 
 ## 1. TL;DR
 
 Same game, same device, same interaction. **Migo native runtime (release)** vs **Android System WebView**. Positioning: Migo = an embeddable native Canvas/WebGL mini-game container (no DOM, CSS or layout; not a general-purpose WebView).
 
 <!-- derived:BEGIN headline — generated by scripts/results-figures.py from out/results.csv; do not hand-edit -->
-- ✅ **Memory: Migo uses 45–56% less** (bunnymark 110 vs 207, endless-runner 200 vs 361, canvasmark 88 vs 200 MB). Fair accounting: WebView counts its separate chromium renderer process (else ~100MB is missed).
-- ✅ **CPU: Migo at a third to a half of WebView (2.4–2.9×)** — bunnymark 2.7×, endless-runner 2.9×, canvasmark 2.4×.
-- **Startup: faster on 6 of 6 measurements.** Faster: bunnymark first frame by 33%, bunnymark game-ready by 24%, endless-runner first frame by 27%, endless-runner game-ready by 20%, canvasmark first frame by 34%, canvasmark game-ready by 10%.
+- ✅ **Memory: Migo uses 27–50% less** (bunnymark 128 vs 228, endless-runner 279 vs 382, canvasmark 106 vs 212 MB). Fair accounting: WebView counts its separate chromium renderer process (else ~100MB is missed).
+- ✅ **CPU: Migo at a third to a half of WebView (2.4–2.9×)** — bunnymark 2.6×, endless-runner 2.9×, canvasmark 2.4×.
+- **Startup: faster on 5 of 6 measurements.** Faster: bunnymark first frame by 32%, bunnymark game-ready by 19%, endless-runner first frame by 11%, canvasmark first frame by 34%, canvasmark game-ready by 15%. Slower: **endless-runner game-ready by 27%**.
 - = **fps: a tie.** Both sides hold a 60 fps median; 1% low is Migo 59, WebView 60.
 <!-- derived:END headline -->
 - = **Heavy load: a tie** (section 4, an earlier session). Stressed to 220,000 sprites, the knee is at 40,000 on both sides and the curve is level or 1–2 fps in Migo's favour.
-- ⚖️ **Startup: three of the six "faster" readings are noise.** By the ruler above,
-  bunnymark first frame (−127 ms), canvasmark first frame (−126 ms) and bunnymark
-  game-ready (−118 ms) are readable. endless-runner first frame (−26 ms) and canvasmark
-  game-ready (−39 ms) are under the 50 ms line, and endless-runner game-ready reads 1%
-  faster with **Migo's runs at 623 / 639 / 721 ms against WebView's 643–650 — overlapping
-  ranges, so not a difference**. That cell has never resolved a version difference: the
-  v0.9.9 pass read it 11% slower, the pass before 7% faster, earlier 9% slower and a tie.
-  It drifts about ±100 ms between sessions on this device, more than the gap being read;
-  a version verdict on it needs a same-session A/B (see CANVAS2D-SPRITES.md).
+- ⚖️ **Startup, by the ruler above.** bunnymark first frame (−110 ms), canvasmark first frame (−117 ms) and bunnymark
+  game-ready (−96 ms) are readable; canvasmark game-ready −57 ms is just over the 50 ms line with no overlap between the arms
+  (WebView 371–381, Migo 321–324 ms), readable; endless-runner first frame −39 ms is under the line and not quoted.
+  **endless-runner game-ready is 27% slower on Migo**: 816 / 817 / 841 ms against WebView's 638–647 ms, no overlap. This cell
+  has never resolved a version difference (v0.9.9 read 11% slower, the one before 7% faster, the 11-19 session 20% faster) and
+  drifts about ±150 ms between sessions; same-day alternating v0.9.19 and v0.9.20 runs read alike (755–776 against 680–801 ms),
+  so it says Migo was slower than WebView on this game in this session, not that v0.9.20 went backwards.
 
 ## 2. Test matrix (device × game)
 
 | Device tier \ Game | bunnymark (Pixi/WebGL) | endless-runner (Phaser/WebGL) | canvasmark (Canvas2D) |
 |---|---|---|---|
-| **High-end** · Huawei Mate30 Pro (Kirin 990 / 8G / Android 12) | ✅ done | ✅ done | ✅ done |
+| **High-end** · Huawei Mate 30 5G (TAS-AN00, Kirin 990 / 8G / Android 12) | ✅ done | ✅ done | ✅ done |
 | **Mid** (~4G) | 🔜 | 🔜 | 🔜 |
 | **Low** ⭐ (~2-3G) | 🔜 | 🔜 | 🔜 |
 
@@ -49,30 +48,30 @@ Each cell is the **median of three interleaved rounds** (see §5.2); within a ro
 
 | Metric | WebView | Migo | Delta |
 |---|---|---|---|
-| PSS peak | 207 MB | 110 MB | 47% less |
-| CPU (multicore) | 131% | 48% | 2.7× less |
-| First frame (`Displayed`) | 342 ms | 230 ms | 33% faster |
-| Game-ready (`Fully drawn`) | 519 ms | 397 ms | 24% faster |
+| PSS peak | 228 MB | 128 MB | 44% less |
+| CPU (multicore) | 116% | 44% | 2.6× less |
+| First frame (`Displayed`) | 341 ms | 231 ms | 32% faster |
+| Game-ready (`Fully drawn`) | 516 ms | 420 ms | 19% faster |
 | fps median / 1% low | 60 / 60 | 60 / 59 | tie |
 
 ### 3.2 endless-runner (Phaser/WebGL)
 
 | Metric | WebView | Migo | Delta |
 |---|---|---|---|
-| PSS peak | 361 MB | 200 MB | 45% less |
-| CPU (multicore) | 130% | 45% | 2.9× less |
-| First frame (`Displayed`) | 341 ms | 248 ms | 27% faster |
-| Game-ready (`Fully drawn`) | 665 ms | 531 ms | 20% faster |
+| PSS peak | 382 MB | 279 MB | 27% less |
+| CPU (multicore) | 120% | 42% | 2.9× less |
+| First frame (`Displayed`) | 343 ms | 304 ms | 11% faster |
+| Game-ready (`Fully drawn`) | 643 ms | 817 ms | **27% slower** |
 | fps median / 1% low | 60 / 60 | 60 / 59 | tie |
 
 ### 3.3 canvasmark (Canvas2D)
 
 | Metric | WebView | Migo | Delta |
 |---|---|---|---|
-| PSS (steady) | 200 MB | 88 MB | 56% less |
-| CPU (multicore) | 179% | 75% | 2.4× less |
-| First frame (`Displayed`) | 351 ms | 230 ms | 34% faster |
-| Game-ready (`Fully drawn`) | 363 ms | 328 ms | 10% faster |
+| PSS (steady) | 212 MB | 106 MB | 50% less |
+| CPU (multicore) | 177% | 73% | 2.4× less |
+| First frame (`Displayed`) | 345 ms | 228 ms | 34% faster |
+| Game-ready (`Fully drawn`) | 380 ms | 323 ms | 15% faster |
 | fps median / 1% low | 60 / 60 | 60 / 59 | tie |
 <!-- derived:END tables -->
 
@@ -145,7 +144,7 @@ between two measurements — writing a 361 MB APK perturbs the cold start right 
 
 On a big/little SoC the same work reads several times longer as CPU time when it runs on a little core at a low clock
 (MEASURING.md §14; measured at 4.7x for one workload on an iPhone). So "Migo uses 2.4-3.0x less CPU" has to rule out one
-reading: that Migo merely ran on faster cores. Mate30 Pro (Kirin 990: cpu0-3 little, cpu4-5 mid, cpu6-7 big),
+reading: that Migo merely ran on faster cores. Mate 30 (Kirin 990: cpu0-3 little, cpu4-5 mid, cpu6-7 big),
 endless-runner, two rounds, 10 s windows:
 
 | Arm | CPU time | Little (cpu0 cluster) | Mid (cpu4 cluster) | Cycles (time x clock) |
@@ -162,7 +161,7 @@ renderer threads come and go inside it).
 
 ## 6. Integration cost (what a host pays when a user never opens a mini-game)
 
-A minimal host app, three integrations, single ABI (arm64-v8a), Mate30 Pro, median of five cold starts:
+A minimal host app, three integrations, single ABI (arm64-v8a), Mate 30, median of five cold starts:
 
 | Integration | APK added | Host cold start | Resident memory |
 |---|---:|---:|---:|
@@ -177,7 +176,7 @@ A minimal host app, three integrations, single ABI (arm64-v8a), Mate30 Pro, medi
 
 ## 7. Known limitations / next steps
 
-- One high-end device so far (Huawei Mate30 Pro, Kirin 990). Mid- and low-end are the key next test.
+- One high-end device so far (Huawei Mate 30 5G, Kirin 990). Mid- and low-end are the key next test.
 - Energy uses CPU as a proxy (the test device's battery-stats interface is restricted); real power needs a device without that restriction or an external meter.
 - Absolute numbers move with device state; what this page gives is a within-round, back-to-back comparison (§5.2).
 - endless-runner game-ready is inside the noise and should not be cited as a lead (sections 1, 9.1, 9.2 and 9.3) — whichever direction a given session reads it in.
@@ -317,7 +316,9 @@ are for their session.
 
 ### 9.4 `v0.9.19` (2026-11-19) — with the WebView layer removed
 
-**Build under test** as in section 9.3: `release-tag:v0.9.19`, the public repository's `migo-0.9.19-android.aar` (sha256 `7ee3b016…`, which `resolve-migo-aar.sh` checks against that release's `SHA256SUMS.txt`). Sections 1 and 3 show this session.
+> **Superseded by section 9.5.** This session's endless-runner memory lead came partly from a v0.9.19 defect: WebGL `DEPTH_STENCIL` renderbuffers were not allocated on a GLES 3 driver (section 9.5). bunnymark and canvasmark were not affected by it.
+
+**Build under test** as in section 9.3: `release-tag:v0.9.19`, the public repository's `migo-0.9.19-android.aar` (sha256 `7ee3b016…`, which `resolve-migo-aar.sh` checks against that release's `SHA256SUMS.txt`). Sections 1 and 3 showed this session until section 9.5's.
 
 **The one harness difference from 9.3**: the WebView shell no longer sets `LAYER_TYPE_HARDWARE` on its WebView (note 2 at the top, MEASURING.md §7). Otherwise as in 9.2: `scripts/bench-matrix.sh --out out/session-2026-11-19`, three interleaved rounds, 60 s per cell, `--cold-runs 3`, rendering proven before every cell. **All 18 cells passed the temperature gate** (soc 28.4–33.8 °C, gate 35 °C; at most a 1 s wait), **0 failed cells**. Time span 2026-11-19T04:38:54Z – 05:24:57Z. Device TAS-AN00 / Android 12 / SDK 31, WebView `com.huawei.webview 114.0.5.302` (the build of 9.2 and 9.3). Raw rows: the last 18 rows of `out/matrix.csv` and `out/results.csv`.
 
@@ -341,6 +342,36 @@ are for their session.
 
 **Do not subtract this session from 9.3.** Both sides' PSS reads lower than in 9.3 (Migo 122→110, 101→88, 215→200 MB on the same v0.9.19; WebView 251→207, 238→200, 406→361 MB, of which about 24 MB is the removed layer and the rest is drift between sessions). Reductions and ratios are same-session quantities.
 
+### 9.5 `v0.9.20` (2026-12-01/02) — the v0.9.20 release
+
+**Build under test**: `release-tag:v0.9.20`, the public repository's `migo-0.9.20-android.aar` (sha256 `cfc9eb0f…`, which `resolve-migo-aar.sh` checks against that release's `SHA256SUMS.txt`). Sections 1 and 3 show this session.
+
+**Harness as in 9.4**: `scripts/bench-matrix.sh`, three interleaved rounds, 60 s a cell, `--cold-runs 3`, each cell proved to be drawing before it was measured. **All 18 cells passed the thermal gate** (soc 32.5–34.8 °C, limit 35 °C; the longest wait 8 s), **zero failed**. Span 2026-12-01T23:36:44Z – 2026-12-02T00:19:54Z (one continuous run across midnight UTC; `scripts/results-figures.py` used to group sessions by date and would have cut it in two, it now groups by contiguity, held by `scripts/test-results-session-selection.py`). Device TAS-AN00 (Huawei Mate 30 5G) / Android 12 / SDK 31, WebView `com.huawei.webview 114.0.5.302` (the build of 9.2–9.4). Raw rows: the last 18 of `out/matrix.csv` and `out/results.csv`.
+
+| Measurement | bunnymark | canvasmark | endless-runner |
+|---|---|---|---|
+| First frame ms (WebView → Migo) | 341 → **231** | 345 → **228** | 343 → 304 |
+| Game-ready ms | 516 → **420** | 380 → **323** | 643 → 817 (Migo slower) |
+| CPU % (peak window) | 116 → **44** (2.64×) | 177 → **73** (2.42×) | 120 → **42** (2.86×) |
+| CPU cycles GHz (5.4) | 1.13 → **0.28** (4.1×) | 1.98 → **0.53** (3.7×) | 1.20 → **0.28** (4.2×) |
+| Peak PSS MB | 227.8 → **128.5** (−44%) | 211.7 → **106.1** (−50%) | 382.2 → **279.2** (−27%) |
+| fps median | 60 = 60 | 60 = 60 | 60 = 60 |
+| fps 1% low | 60 → 59 | 60 → 59 | 60 → 59 |
+
+**By the ruler of section 1:**
+
+- ✅ **Memory −27% to −50%**, **CPU 2.4–2.9×**: tight within-cell ranges (the widest is canvasmark's WebView PSS, 185–216 MB), far above the noise.
+- ✅ **Cycles agree with CPU time**: counted cluster by cluster, Migo runs 3.7–4.2× fewer.
+- ✅ **First frame**: bunnymark and canvasmark 110–117 ms faster; endless-runner −39 ms is within the noise.
+- ⚖️ **Game-ready**: bunnymark −96 ms and canvasmark −57 ms (no overlap) readable; **endless-runner 174 ms slower on Migo**, no overlap, reported as it is, not a v0.9.20 regression (note 2 at the top).
+- = **fps a tie**; 60 fps is the vsync cap; 1% low Migo 59 / WebView 60.
+
+**Why endless-runner's memory lead shrank: the engine now allocates a buffer it used to drop.** On a GLES 3 driver, v0.9.19 passed WebGL's `DEPTH_STENCIL` renderbuffer format through as it was, and the driver refused the unsized format (INVALID_ENUM): the buffer had no storage and a framebuffer it was attached to was incomplete. Phaser 3 asks for a depth/stencil buffer on every full-frame render target, so on v0.9.19 none of them was ever allocated — some 60 MB of GPU memory saved by a defect, the same one that left Kaplay drawing nothing. migo-engine #912 allocates them as `DEPTH24_STENCIL8`, as WebGL 2 specifies and WebView does. Bisected on the device (an AAR built at each neighbouring merge, endless-runner's GL mtrack in `dumpsys meminfo`): #911 87 MB → #912 147 MB, unchanged after. So part of section 9.4's endless-runner −45% came from that defect; this session compares the two runtimes allocating the same buffers. bunnymark and canvasmark ask for no such buffer; in the same-day A/B their GL mtrack moved 1–2 MB.
+
+**One session excluded (its rows kept).** A matrix run just before this one (2026-12-01T21:39Z–22:25Z), started right after the v0.9.20 AAR was first installed into the shell, read 25–33 MB more Migo PSS in every cell (mostly native heap: bunnymark 57 MB against 24 MB here), its WebView arm matching this session's. Repeated straight after (this session) it did not reproduce, nor did same-day v0.9.19 / v0.9.20 A/B runs with `run.sh` (20 s and 60 s, the matrix's own arguments included; at 60 s bunnymark 124.5 / 129.5 MB, canvasmark 104.7 / 109.2 MB). Not explained. Its 18 rows are in `out/excluded_matrix_20261201T213940Z.csv`, not in `out/results.csv`.
+
+**Do not subtract section 9.4 from this session.** With the same WebView build, both arms' absolute values drift between sessions (WebView 207→228, 200→212, 361→382 MB); reductions and ratios are same-session quantities.
+
 ## 10. The C ABI host against the Java SDK (same-session A/B)
 
 A different question from the rest of this page: not Migo against WebView, but **the same Migo release, embedded through the C ABI versus through the Java SDK — is steady state any worse?**
@@ -348,7 +379,7 @@ This is the evidence for "Android performance with no material regression" in th
 
 - **Arms**: Java SDK = this repo's migo shell + the released `migo-0.9.9-android.aar`;
   C ABI = the migo repo's NativeActivity C host, linked against the released `migo-0.9.9-capi-android-arm64.tar.gz` (bytes from the same release).
-- **Harness**: `scripts/capi-ab.sh`, same Mate 30 Pro, one session, 2 games × 3 interleaved rounds (order alternating), 60 s per cell, thermal gate,
+- **Harness**: `scripts/capi-ab.sh`, same Mate 30, one session, 2 games × 3 interleaved rounds (order alternating), 60 s per cell, thermal gate,
   every cell proved to be drawing. **Steady state only**: the arms share no "game ready" event, so startup numbers would not compare (MEASURING.md section 6).
 - **Bounds fixed before any number existed**: C ABI median against Java's — fps at least 97%, CPU and PSS at most 105%.
 

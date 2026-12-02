@@ -154,3 +154,21 @@ endless-runner_webview,webview,endless-runner,TAS-AN00,HUAWEI,12,31,(com.huawei.
 endless-runner_migo,migo,endless-runner,TAS-AN00,HUAWEI,12,31,(com.huawei.webview; 114.0.5.302),v0.9.19,1.0.0,2026-11-19T05:19:32Z,game-telemetry,248,528,46,206792,60,59,cpu0:47.2,0.286,off by -5%
 canvasmark_webview,webview,canvasmark,TAS-AN00,HUAWEI,12,31,(com.huawei.webview; 114.0.5.302),n/a,1.0.0,2026-11-19T05:22:13Z,game-telemetry,344,363,172,204873,60,60,cpu0:166.7 cpu4:16.2 cpu6:1.3,2.089,off by -6%
 canvasmark_migo,migo,canvasmark,TAS-AN00,HUAWEI,12,31,(com.huawei.webview; 114.0.5.302),v0.9.19,1.0.0,2026-11-19T05:24:57Z,game-telemetry,232,328,75,89999,60,59,cpu0:72.5 cpu4:3.7,0.576,off by -7%
+bunnymark_webview,webview,bunnymark,TAS-AN00,HUAWEI,12,31,(com.huawei.webview; 114.0.5.302),n/a,1.0.0,2026-12-01T23:36:44Z,game-telemetry,340,515,116,233054,60,60,cpu0:123.3 cpu4:3.3 cpu6:0.2,1.218,off by -6%
+bunnymark_migo,migo,bunnymark,TAS-AN00,HUAWEI,12,31,(com.huawei.webview; 114.0.5.302),v0.9.20,1.0.0,2026-12-01T23:39:21Z,game-telemetry,236,420,44,131273,60,59,cpu0:44.3,0.252,off by -9%
+endless-runner_webview,webview,endless-runner,TAS-AN00,HUAWEI,12,31,(com.huawei.webview; 114.0.5.302),n/a,1.0.0,2026-12-01T23:41:49Z,game-telemetry,349,638,121,391411,60,60,cpu0:133.0 cpu4:0.8,1.207,ok
+endless-runner_migo,migo,endless-runner,TAS-AN00,HUAWEI,12,31,(com.huawei.webview; 114.0.5.302),v0.9.20,1.0.0,2026-12-01T23:44:22Z,game-telemetry,304,841,42,287441,60,59,cpu0:46.5 cpu4:0.2,0.285,ok
+canvasmark_webview,webview,canvasmark,TAS-AN00,HUAWEI,12,31,(com.huawei.webview; 114.0.5.302),n/a,1.0.0,2026-12-01T23:46:47Z,game-telemetry,344,381,177,221202,60,60,cpu0:168.7 cpu4:10.8,1.888,off by -6%
+canvasmark_migo,migo,canvasmark,TAS-AN00,HUAWEI,12,31,(com.huawei.webview; 114.0.5.302),v0.9.20,1.0.0,2026-12-01T23:49:22Z,game-telemetry,222,321,76,109506,60,59,cpu0:69.8 cpu4:4.5,0.514,off by -6%
+bunnymark_migo,migo,bunnymark,TAS-AN00,HUAWEI,12,31,(com.huawei.webview; 114.0.5.302),v0.9.20,1.0.0,2026-12-01T23:51:49Z,game-telemetry,229,419,44,131709,60,59,cpu0:48.0,0.280,ok
+bunnymark_webview,webview,bunnymark,TAS-AN00,HUAWEI,12,31,(com.huawei.webview; 114.0.5.302),n/a,1.0.0,2026-12-01T23:54:17Z,game-telemetry,354,516,120,233284,60,60,cpu0:126.7 cpu4:1.2,1.134,off by -5%
+endless-runner_migo,migo,endless-runner,TAS-AN00,HUAWEI,12,31,(com.huawei.webview; 114.0.5.302),v0.9.20,1.0.0,2026-12-01T23:56:50Z,game-telemetry,305,816,44,285913,60,59,cpu0:45.8 cpu4:0.2,0.277,ok
+endless-runner_webview,webview,endless-runner,TAS-AN00,HUAWEI,12,31,(com.huawei.webview; 114.0.5.302),n/a,1.0.0,2026-12-01T23:59:15Z,game-telemetry,340,643,120,390905,60,60,cpu0:128.7 cpu4:1.2,1.196,off by -6%
+canvasmark_migo,migo,canvasmark,TAS-AN00,HUAWEI,12,31,(com.huawei.webview; 114.0.5.302),v0.9.20,1.0.0,2026-12-02T00:01:51Z,game-telemetry,229,324,73,107586,60,59,cpu0:74.0 cpu4:3.7,0.548,ok
+canvasmark_webview,webview,canvasmark,TAS-AN00,HUAWEI,12,31,(com.huawei.webview; 114.0.5.302),n/a,1.0.0,2026-12-02T00:04:30Z,game-telemetry,345,380,181,189748,60,60,cpu0:178.7 cpu4:12.3,1.981,ok
+bunnymark_webview,webview,bunnymark,TAS-AN00,HUAWEI,12,31,(com.huawei.webview; 114.0.5.302),n/a,1.0.0,2026-12-02T00:07:09Z,game-telemetry,341,518,116,233674,60,60,cpu0:126.0 cpu4:0.5,1.124,off by -7%
+bunnymark_migo,migo,bunnymark,TAS-AN00,HUAWEI,12,31,(com.huawei.webview; 114.0.5.302),v0.9.20,1.0.0,2026-12-02T00:09:47Z,game-telemetry,231,425,47,131545,60,59,cpu0:47.0,0.296,ok
+endless-runner_webview,webview,endless-runner,TAS-AN00,HUAWEI,12,31,(com.huawei.webview; 114.0.5.302),n/a,1.0.0,2026-12-02T00:12:13Z,game-telemetry,343,647,119,392070,60,60,cpu0:130.8 cpu4:1.5,1.202,off by -6%
+endless-runner_migo,migo,endless-runner,TAS-AN00,HUAWEI,12,31,(com.huawei.webview; 114.0.5.302),v0.9.20,1.0.0,2026-12-02T00:14:51Z,game-telemetry,299,817,42,283470,60,59,cpu0:48.2,0.290,ok
+canvasmark_webview,webview,canvasmark,TAS-AN00,HUAWEI,12,31,(com.huawei.webview; 114.0.5.302),n/a,1.0.0,2026-12-02T00:17:18Z,game-telemetry,351,371,167,216755,60,60,cpu0:141.2 cpu4:17.5,2.030,ok
+canvasmark_migo,migo,canvasmark,TAS-AN00,HUAWEI,12,31,(com.huawei.webview; 114.0.5.302),v0.9.20,1.0.0,2026-12-02T00:19:54Z,game-telemetry,228,323,71,108657,60,59,cpu0:73.5 cpu4:3.7,0.534,ok

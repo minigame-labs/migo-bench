@@ -16,6 +16,10 @@ out/*
 # RESULTS.md publishes from them.
 !out/ios_ab_*.csv
 !out/macos_ab_*.csv
+# A matrix session left out of the published figures keeps its rows here, one file per session, named by its first
+# run, so the reason RESULTS.md gives for leaving it out can be checked against the data (2026-12-01: every Migo cell
+# 25-33 MB higher, not reproduced; RESULTS.md section 9.5).
+!out/excluded_matrix_*.csv
 **/build/
 **/.gradle/
 *.apk

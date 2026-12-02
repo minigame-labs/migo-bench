@@ -10,7 +10,7 @@
 
 ## 每个离屏 canvas 值多少钱
 
-Mate 30 Pro（Kirin 990 / Mali-G76），`dumpsys meminfo` 的 Graphics 段，
+Mate 30（Kirin 990 / Mali-G76），`dumpsys meminfo` 的 Graphics 段，
 migo 仓库的 `scripts/measure-skia-floor-pss.sh`：
 
 | 配置 | Graphics | 每 canvas 边际 |

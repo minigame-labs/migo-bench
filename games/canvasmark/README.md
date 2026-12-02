@@ -12,7 +12,7 @@ It exercises a **different rendering path** from the other two games. bunnymark 
 endless-runner (Phaser) both go through WebGL; canvasmark goes through the 2D context.
 **Migo implements Canvas 2D natively (Skia-backed)** — `getContext('2d')` routes to a real
 `CanvasRenderingContext2D` with the full surface (rects, paths, text, transforms, gradients,
-`drawImage`, shadows). Verified rendering at 60 fps on the Mate30 Pro. So the "WebView
+`drawImage`, shadows). Verified rendering at 60 fps on the Mate 30. So the "WebView
 replacement" story covers 2D-canvas games too, not only WebGL engines.
 
 ## Payloads (`dist/`)

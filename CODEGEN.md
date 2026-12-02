@@ -27,7 +27,7 @@ FAIL: ... libmigo.so is over budget.
 
 ## 三游戏 × 两配置
 
-Mate 30 Pro（TAS-AN00, Android 12 / SDK 31），三轮交错，臂序逐轮交替，
+Mate 30（TAS-AN00, Android 12 / SDK 31），三轮交错，臂序逐轮交替，
 `ab-run.sh --label-a optz --label-b opt2`。噪声地板取 `MEASURING.md` §4b。
 
 | 游戏 | 指标 | z（当前发货） | hot2 | 差 | 噪声地板 | 判定 |

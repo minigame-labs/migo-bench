@@ -94,7 +94,7 @@ public class WebViewBenchActivity extends Activity {
         // into the window. This shell used to set LAYER_TYPE_HARDWARE so that
         // `dumpsys gfxinfo` would see its frames, which made every frame render
         // into an offscreen layer and be composited again -- a full-screen texture
-        // and a pass no app pays. Measured on the Mate 30 Pro (2026-11-19, one
+        // and a pass no app pays. Measured on the Mate 30 (2026-11-19, one
         // session, 30 s runs): 24 MB of PSS on bunnymark (225 -> 201 MB) and on
         // endless-runner (380 -> 357 MB), and 6 points of CPU, at the same 60 fps.
         // fps comes from SurfaceFlinger's present times (lib.sh capture_fps), so

@@ -7,12 +7,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/headline-dark.svg">
-  <img alt="Migo vs Android System WebView across three games (v0.9.19, Mate30 Pro): memory 45-56% lower, CPU 2.4-2.9x lower, first frame faster on all three games and game-ready on one, the other two startup readings not quoted; full data in RESULTS.md" src="assets/headline-light.svg" width="100%">
+  <img alt="Migo vs Android System WebView across three games (v0.9.20, Mate 30): memory 27-50% lower, CPU 2.4-2.9x lower, first frame faster on two games (the third within noise), game-ready faster on two and slower on endless-runner; full data in RESULTS.md" src="assets/headline-light.svg" width="100%">
 </picture>
 
-<sub>Mate30 Pro · release 构建 · 3 款游戏(Pixi/WebGL、Phaser/WebGL、Canvas2D)· 每根柱子都可溯源到一个钉死的 Migo 版本。完整逐指标数据表 → **[RESULTS.md](RESULTS.md)**(中文)/ **[RESULTS.en.md](RESULTS.en.md)**。</sub>
+<sub>Mate 30 · release 构建 · 3 款游戏(Pixi/WebGL、Phaser/WebGL、Canvas2D)· 每根柱子都可溯源到一个钉死的 Migo 版本。完整逐指标数据表 → **[RESULTS.md](RESULTS.md)**(中文)/ **[RESULTS.en.md](RESULTS.en.md)**。</sub>
 
-> **状态 —— Migo 尚处 pre-1.0,持续迭代发布中。** 自 v0.9.19 起,每个版本都在 [minigame-labs/migo-runtime/releases](https://github.com/minigame-labs/migo-runtime/releases) 发布可运行、带认证的 AAR —— 用 `--migo-aar release-tag:v0.9.19` 即可自行复现。用更早版本测得的表格注明了所用版本,那些 AAR 已不再公开发布。本仓库就是这些数字背后公开、可审计的证据链。
+> **状态 —— Migo 尚处 pre-1.0,持续迭代发布中。** 自 v0.9.19 起,每个版本都在 [minigame-labs/migo-runtime/releases](https://github.com/minigame-labs/migo-runtime/releases) 发布可运行、带认证的 AAR —— 用 `--migo-aar release-tag:v0.9.20` 即可自行复现。用更早版本测得的表格注明了所用版本,那些 AAR 已不再公开发布。本仓库就是这些数字背后公开、可审计的证据链。
 
 > 本仓库兼具两个身份:**展示窗口**(采纳者/怀疑者都能自行重跑)与**回归测试框架**
 > (每一次 Migo 的优化/修复,都用同一套对比重新跑一遍,对照基线)。
@@ -22,7 +22,7 @@
 
 **[RESULTS.md(中文,默认)](RESULTS.md)** · **[RESULTS.en.md (English)](RESULTS.en.md)** ——
 设备 × 游戏矩阵 + 逐指标数据表(内存、启动、fps + 压力曲线、CPU、能耗)。
-Mate30 Pro 上对可下载的 v0.9.19 发布件的结论摘要,**三款游戏结果高度一致**(bunnymark/Pixi、endless-runner/Phaser、canvasmark/Canvas2D),每一格测量前都证明了画面在渲染:**内存 Migo 少 45–56% · CPU 少 2.4–2.9×(CPU 周期少 3.5–4.7×)· 三款首帧快 27–34% · bunnymark 可玩快 24% · fps 打平(两侧中位数都是 60,1% 低帧 59 vs 60)。** 另两项启动读数(canvasmark 可玩在噪声内;endless-runner 可玩本工具历来读不出差异)不引用 —— 先看 §1。2026-11-19 测量,WebView 一侧已去掉测试 App 自加的离屏层;更早的场次高估了内存优势(RESULTS §9.4)。
+华为 Mate 30 上对可下载的 v0.9.20 发布件的结论摘要,三款游戏(bunnymark/Pixi、endless-runner/Phaser、canvasmark/Canvas2D),每一格测量前都证明了画面在渲染:**内存 Migo 少 27–50% · CPU 少 2.4–2.9×(CPU 周期少 3.7–4.2×)· bunnymark 与 canvasmark 首帧快 32–34% · 可玩 bunnymark 快 19%、canvasmark 快 15% · fps 打平(两侧中位数都是 60,1% 低帧 59 vs 60)。** 反方向或读不出的两项照实写:本场次 endless-runner 可玩 Migo **慢** 27%(不是 v0.9.20 的回归,同日 v0.9.19 单跑读数相当),它的首帧差在噪声内 —— 先看 §1。2026-12-01/02 测量。endless-runner 的内存优势从 45% 降到 27%,是因为 v0.9.20 补上了 Phaser 要的深度/模板缓冲,v0.9.19 在这类驱动上根本没分配(RESULTS §9.5);bunnymark 与 canvasmark 不受影响。
 Android 上的 **C ABI 宿主**(不写 Java)对 Java SDK,同一发布、同一场次(v0.9.9):fps、CPU、内存均无实质回退 —— 见 RESULTS §10。
 ✅ **重载扩展性依然稳健** —— 压测到 22 万个精灵(远超任何真实小游戏的常规负载):两侧拐点都在 4 万,整条曲线逐档持平或 Migo 高 1 fps。本行早先版本还写过"Migo 运行更凉",2026-08-23 复现不出来,已撤回 —— 详见 RESULTS §4。
 

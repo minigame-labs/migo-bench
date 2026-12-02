@@ -128,7 +128,7 @@ then proceeded" turns a gated run into an ungated one that still looks gated.
 The gate is two conditions, both read from the device: the SoC at or under 35 °C,
 and nothing holding the big cluster down. The second is cpu7's `scaling_max_freq`
 back at 2861 MHz, and the device decides who may read that file: on 2026-11-18 the
-Mate 30 Pro's own services made it `0660 system:system`, and every row then timed
+Mate 30's own services made it `0660 system:system`, and every row then timed
 out on a phone at 22 °C. Where the file cannot be read, the platform's throttling
 verdict (`dumpsys thermalservice`, Thermal Status 0) answers instead, and the gate
 line records which of the two decided (`max=2861000`, or `max=unreadable thermal=0`).
@@ -140,7 +140,7 @@ about not fooling yourself with a *real* number that means nothing.
 
 Run the same build against itself — `scripts/ab-run.sh --self-test` — and
 whatever appears between the two "arms" is noise. Measured 2026-08-25,
-endless-runner, three interleaved temperature-gated rounds per arm, Mate 30 Pro:
+endless-runner, three interleaved temperature-gated rounds per arm, Mate 30:
 
 | metric | arm A | arm B | apparent difference | spread over all six |
 |---|---|---|---|---|
@@ -247,7 +247,7 @@ that a WebView in an ordinary app does not have. Nothing has read gfxinfo since
 fps moved to SurfaceFlinger's present times, but the layer stayed, and every table
 up to and including the 2026-11-15 session charged it to the WebView: 24 MB of PSS
 on bunnymark and on endless-runner and about 6 points of CPU, at the same 60 fps
-(Mate 30 Pro, 2026-11-19, back-to-back 30 s runs with and without it). Removed;
+(Mate 30, 2026-11-19, back-to-back 30 s runs with and without it). Removed;
 the sessions measured with it overstate Migo's memory advantage by that much.
 
 ## 8. Run the configuration you ship.
@@ -468,7 +468,7 @@ python3 scripts/compose-comparison.py --title "Hurdle Run (Egret 5.4.1)" \
 ```
 
 A video is one game on one device. On 2026-11-19 the demo catalog's Egret game (Hurdle Run) ran at 60-61 fps and
-128-131 MB on Migo and at 41-44 fps and 208-214 MB on the WebView of a Mate 30 Pro (re-recorded once the shell's
+128-131 MB on Migo and at 41-44 fps and 208-214 MB on the WebView of a Mate 30 (re-recorded once the shell's
 hardware layer, §7, was gone; the first recording that morning carried it), the WebView's frame rate the same with no
 recording running. That frame rate is this game's on this WebView, not a property of JavaScript on either:
 the steady-state tables, which hold the frame rate tied, are what a general claim rests on.
