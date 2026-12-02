@@ -38,7 +38,7 @@ bunnymark 走 Pixi 的 WebGL 路径，endless-runner 走 Phaser 的，而本仓�
 
 ## 测出来的数
 
-Mate 30 Pro（Kirin 990 / Mali-G76），`scripts/ab-run.sh`，两个 AAR 来自同一棵树、
+Mate 30（Kirin 990 / Mali-G76），`scripts/ab-run.sh`，两个 AAR 来自同一棵树、
 三轮交替、每格独立过温度门。协议见 [MEASURING.md](MEASURING.md)。
 
 | | v0.9.6 | 精灵批之后 | |

@@ -8,12 +8,12 @@ runtime that replaces the WebView.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/headline-dark.svg">
-  <img alt="Migo vs Android System WebView across three games (v0.9.19, Mate30 Pro): memory 45-56% lower, CPU 2.4-2.9x lower, first frame faster on all three games and game-ready on one, the other two startup readings not quoted; full data in RESULTS.md" src="assets/headline-light.svg" width="100%">
+  <img alt="Migo vs Android System WebView across three games (v0.9.20, Mate 30): memory 27-50% lower, CPU 2.4-2.9x lower, first frame faster on two games (the third within noise), game-ready faster on two and slower on endless-runner; full data in RESULTS.md" src="assets/headline-light.svg" width="100%">
 </picture>
 
-<sub>Mate30 Pro · release build · 3 games (Pixi/WebGL, Phaser/WebGL, Canvas2D) · every bar traces to a pinned Migo version. Full per-metric tables → **[RESULTS.md](RESULTS.md)** (中文) / **[RESULTS.en.md](RESULTS.en.md)**.</sub>
+<sub>Mate 30 · release build · 3 games (Pixi/WebGL, Phaser/WebGL, Canvas2D) · every bar traces to a pinned Migo version. Full per-metric tables → **[RESULTS.md](RESULTS.md)** (中文) / **[RESULTS.en.md](RESULTS.en.md)**.</sub>
 
-> **Status — Migo is pre-1.0, actively shipping.** Each release publishes a runnable, attested AAR in [minigame-labs/migo-runtime/releases](https://github.com/minigame-labs/migo-runtime/releases), from v0.9.19 on — reproduce a number yourself with `--migo-aar release-tag:v0.9.19`. Tables measured with an earlier version name the version they used; those AARs are no longer published. This repo is the public, auditable evidence trail behind those numbers.
+> **Status — Migo is pre-1.0, actively shipping.** Each release publishes a runnable, attested AAR in [minigame-labs/migo-runtime/releases](https://github.com/minigame-labs/migo-runtime/releases), from v0.9.19 on — reproduce a number yourself with `--migo-aar release-tag:v0.9.20`. Tables measured with an earlier version name the version they used; those AARs are no longer published. This repo is the public, auditable evidence trail behind those numbers.
 
 > This repo is both a **showcase** (adopters/skeptics can re-run it) and a **regression
 > harness** (every Migo optimization/fix re-runs the same comparison against a baseline).
@@ -23,7 +23,7 @@ runtime that replaces the WebView.
 
 **[RESULTS.md（中文,默认）](RESULTS.md)** · **[RESULTS.en.md (English)](RESULTS.en.md)** —
 device × game matrix + per-metric tables (memory, startup, fps + stress curve, CPU, energy).
-TL;DR on Mate30 Pro against the downloadable v0.9.19 release, **consistent across all three games** (bunnymark Pixi, endless-runner Phaser, canvasmark Canvas2D), every cell proved to be rendering before it was measured: **memory Migo 45–56% less · CPU 2.4–2.9× less (3.5–4.7× fewer CPU cycles) · first frame 27–34% faster on all three · game-ready 24% faster on bunnymark · fps a tie (60 median both sides; 1% low 59 vs 60).** The other two startup readings (canvasmark game-ready, inside the noise; endless-runner game-ready, which this harness has never resolved) are not quoted — read §1. Measured 2026-11-19 with the WebView arm's test-app layer removed; earlier sessions overstated the memory advantage (RESULTS §9.4).
+TL;DR on a Huawei Mate 30 against the downloadable v0.9.20 release, across all three games (bunnymark Pixi, endless-runner Phaser, canvasmark Canvas2D), every cell proved to be rendering before it was measured: **memory Migo 27–50% less · CPU 2.4–2.9× less (3.7–4.2× fewer CPU cycles) · first frame 32–34% faster on bunnymark and canvasmark · game-ready 19% faster on bunnymark, 15% on canvasmark · fps a tie (60 median both sides; 1% low 59 vs 60).** Two readings go the other way or say nothing, and are stated as such: endless-runner game-ready is 27% *slower* on Migo this session (not a v0.9.20 regression — same-day v0.9.19 runs read alike), and its first frame is inside the noise — read §1. Measured 2026-12-01/02. endless-runner's memory lead fell from 45% to 27% because v0.9.20 now allocates the depth/stencil buffers Phaser asks for, which v0.9.19 silently failed to allocate (RESULTS §9.5); bunnymark and canvasmark are unaffected.
 The Android **C ABI host** (no Java) against the Java SDK, same release and session (v0.9.9): no material regression in fps, CPU or memory — RESULTS §10.
 ✅ **Heavy-load scaling holds up** — stress-tested to 220k sprites (far past any real mini-game's normal load): the knee is at 40,000 sprites on both sides and the curve is level or 1 fps in Migo's favour the whole way. An earlier version of this line also claimed Migo ran cooler; that did not reproduce on 2026-08-23 and has been withdrawn — see RESULTS §4.
 

@@ -2,7 +2,7 @@
 
 > 原始数据:`out/jitless_ab.csv`(每行带完整溯源:设备、Migo 版本、时间戳、`fps_source`、温控门的结论)。
 > 装置:`scripts/ab-run.sh`。
-> 测于 **2026-08-24**,华为 Mate30 Pro(麒麟 990 / 8G / Android 12),三轮交错、逐格温控。
+> 测于 **2026-08-24**,华为 Mate 30 5G(TAS-AN00,麒麟 990 / 8G / Android 12),三轮交错、逐格温控。
 
 ## 为什么要量这个
 
@@ -16,7 +16,7 @@ Android 上给 V8 传 `--jitless` 是能在真实硬件上做的最接近的代�
 
 ## 先说最要紧的一条:jitless 不是让 WebAssembly 变慢,是把它删掉
 
-这一条和帧率无关,也不需要跑 bench 才知道。Mate30 Pro 实测,同一段内容:
+这一条和帧率无关,也不需要跑 bench 才知道。Mate 30 实测,同一段内容:
 
 | | JIT(现在出货的配置) | jitless |
 |---|---|---|

@@ -71,7 +71,7 @@ adb logcat -d -v time | grep -E '\[migo\]|Displayed|Fully drawn'
 
 Never pass `migo_log_level` in a measured run — INFO logging is itself a cost.
 
-What the lines give you, and a Mate 30 Pro reading of each (endless-runner,
+What the lines give you, and a Mate 30 reading of each (endless-runner,
 release, 2026-08-23, cold start ≈ 650–710 ms end to end):
 
 | Line | Reading |

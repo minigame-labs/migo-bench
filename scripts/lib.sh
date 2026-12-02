@@ -120,7 +120,7 @@ _gate_quiesce() {
   done
 }
 
-# The cap is cpu7's scaling_max_freq, and the device decides who may read it. On 2026-11-18 the Mate 30 Pro's own
+# The cap is cpu7's scaling_max_freq, and the device decides who may read it. On 2026-11-18 the Mate 30's own
 # services took it to 0660 system:system -- the shell had read it on 2026-11-16 -- and from then on every row timed
 # out: a cap nobody can read was treated as a cap held down, so a phone at 22 C waited 420 s per cell and recorded
 # PROCEEDED-UNGATED. Where the file cannot be read, the framework's own throttling verdict decides instead:
