@@ -136,21 +136,28 @@ threads (`cpu_clusters.py --threads`):
 
 ```
 thread               tid   cpu%   cpu0   cpu4   cpu6   GHz
-Thread-3           27606   95.4    0.0   95.4    0.0  2.36
-mali-cmar-backe    27601   26.7   10.7   16.0    0.0  2.05
+Migo-RenderThre     4108   96.6    0.1   51.7   44.8  2.58
+mali-cmar-backe     4102   28.5   24.8    3.7    0.0  1.43
+Migo-Main-1         4107    6.0    6.0    0.0    0.0  1.30
+migo.bench.migo     4041    1.4    1.4    0.0    0.0  1.39
 ```
+
+(multicanvas-240 at 20 fps on a Kirin 990.)
 
 - `cpu%` is the thread's own time, as a percentage of one core.
 - The cluster columns split that time by the first CPU of each cluster (on a Kirin 990: `cpu0` the A55s, `cpu4` the
   2.36 GHz A76s, `cpu6` the 2.86 GHz ones).
 - `GHz` is the clock the thread ran at, averaged over its own running time.
+- Thread names are cut to 15 characters by the kernel.
 
-A thread near 100% is the bottleneck. Two builds can then differ only in where that thread ran. The process totals
-the matrix records (`cpu_by_cluster`, `gcycles_per_s`) cannot show this. multicanvas-240 measured 20 against 18 fps
-between v0.9.20 and a December master with the same process total, and one thread was saturated in both.
+A thread near 100% is the bottleneck, and then where it ran moves the frame rate. The process totals the matrix
+records (`cpu_by_cluster`, `gcycles_per_s`) cannot show either. On multicanvas-240 the render thread saturates one
+core while the JS thread (`Migo-Main-<id>`) is near 6%. Two launches of the same build a minute apart put 28% and 52%
+of the render thread's time on the 2.36 GHz cluster and the rest on the 2.86 GHz one. So compare builds over several
+runs, and by the busy thread's cycles per frame (GHz x cpu% / fps) rather than by fps alone.
 
-On Android, a native thread that attached to the VM without a name shows as `Thread-<n>`. Migo attaches its own
-threads under their names, so a Migo thread under `Thread-<n>` comes from an older AAR.
+On Android, a native thread that attached to the VM without a name shows as `Thread-<n>`. Engine AARs after v0.9.20
+attach Migo's threads under their own names, so on an older AAR the threads above show as `Thread-<n>`.
 
 ## Gotchas
 

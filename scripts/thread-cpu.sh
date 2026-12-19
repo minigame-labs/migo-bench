@@ -8,9 +8,9 @@
 # whatever is running: start the game and let it settle first.
 #
 # Why per thread. The matrix's cpu_by_cluster sums the process, and a sum cannot say which thread is the
-# bottleneck or where it ran. multicanvas-240 measured 18 fps on one build and 20 on the other with the same
-# process total; per thread, one thread saturated a core in both, and in the faster build it spent a quarter to
-# a half of its time on the 2.86 GHz cluster instead of the 2.36 GHz one.
+# bottleneck or where it ran. On multicanvas-240 one thread (the render thread) saturates a core, and two launches
+# of one build put 28% and 52% of it on the 2.36 GHz cluster and the rest on the 2.86 GHz one: a frame-rate gap
+# between builds can be the scheduler's placement rather than work.
 set -eu
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$DIR/lib.sh"
