@@ -251,10 +251,14 @@ _cpu_once() {
 # _cluster_snapshot <pids...> -> every thread's utime+stime and time_in_state,
 #   in the format scripts/cpu_clusters.py reads. One shell per snapshot, so the
 #   threads are read as close together in time as the device allows.
+# A thread's name may hold spaces (`V8 DefaultWorker`), so its stat is read from
+# after the `) ` that closes the name: the 12th and 13th fields from there are
+# utime and stime. Counting from the start of the line read the wrong two for
+# every such thread. The name itself ends the T line.
 _cluster_snapshot() {
   "${ADB[@]}" shell "for p in $*; do for t in /proc/\$p/task/*; do \
     [ -r \$t/time_in_state ] || continue; \
-    echo T \$p \${t##*/} \$(awk '{print \$14+\$15}' \$t/stat 2>/dev/null); \
+    echo T \$p \${t##*/} \$(sed 's/.*) //' \$t/stat 2>/dev/null | awk '{s=\$12+\$13} END{print s+0}') \$(cat \$t/comm 2>/dev/null); \
     cat \$t/time_in_state 2>/dev/null; done; done" | tr -d '\r'
 }
 
