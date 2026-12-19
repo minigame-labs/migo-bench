@@ -152,7 +152,7 @@ migo.bench.migo     4041    1.4    1.4    0.0    0.0  1.39
 
 A thread near 100% is the bottleneck, and then where it ran moves the frame rate. The process totals the matrix
 records (`cpu_by_cluster`, `gcycles_per_s`) cannot show either. On multicanvas-240 the render thread saturates one
-core while the JS thread (`Migo-Main-<id>`) is near 6%. Two launches of the same build a minute apart put 28% and 52%
+core while the JS thread (`Migo-Main-<id>`) is near 6%. Two launches of the same build a minute apart put 28% and 54%
 of the render thread's time on the 2.36 GHz cluster and the rest on the 2.86 GHz one. So compare builds over several
 runs, and by the busy thread's cycles per frame (GHz x cpu% / fps) rather than by fps alone.
 

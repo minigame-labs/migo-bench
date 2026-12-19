@@ -9,7 +9,7 @@
 #
 # Why per thread. The matrix's cpu_by_cluster sums the process, and a sum cannot say which thread is the
 # bottleneck or where it ran. On multicanvas-240 one thread (the render thread) saturates a core, and two launches
-# of one build put 28% and 52% of it on the 2.36 GHz cluster and the rest on the 2.86 GHz one: a frame-rate gap
+# of one build put 28% and 54% of it on the 2.36 GHz cluster and the rest on the 2.86 GHz one: a frame-rate gap
 # between builds can be the scheduler's placement rather than work.
 set -eu
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
