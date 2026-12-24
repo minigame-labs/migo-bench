@@ -203,22 +203,25 @@ capture_fps() {
 }
 
 # assert_renders <label>  -> fails the cell when the screen is one flat colour
-#   that stays the same for 1.5 s. Run after the settle and before any
+#   that stays the same for five looks. Run after the settle and before any
 #   measurement, on every arm alike. A runtime that stopped drawing still logs its
 #   frame loop's fps=N, and that telemetry is the fps source on EMUI; see
 #   screen_renders.py for the case that motivated it. The repeated looks are for
-#   content that paints one colour on purpose and alternates it (multicanvas);
-#   they are 0.3 s apart because a single look one period later sees the same
-#   phase -- multicanvas's period is exactly 1 s at 60 fps.
+#   content that paints one colour on purpose and alternates it: multicanvas does,
+#   every 30 frames, so its period is 1 s at 60 fps. The looks start 1.3 s apart
+#   however long a screencap takes, which spreads them over that period. A fixed
+#   wait after each screencap did not: 0.3 s and the Mate 30's 0.7 s add up to it.
 assert_renders() {
-  local first now i
+  local first now timer
+  sleep 1.3 & timer=$!
   first=$("${ADB[@]}" exec-out screencap | python3 "$LIB_DIR/screen_renders.py") && { echo "$first"; return 0; }
-  for i in 1 2 3 4 5; do
-    sleep 0.3
+  for _ in 1 2 3 4; do
+    wait "$timer"
+    sleep 1.3 & timer=$!
     now=$("${ADB[@]}" exec-out screencap | python3 "$LIB_DIR/screen_renders.py") && { echo "$now"; return 0; }
     if [[ -n "$first" && "$now" != "$first" ]]; then echo "$first -> $now"; return 0; fi
   done
-  echo "ERROR: $1 is not rendering (${first:-no screenshot}, unchanged for 1.5 s); this cell measures nothing" >&2
+  echo "ERROR: $1 is not rendering (${first:-no screenshot}, unchanged in five looks 1.3 s apart); this cell measures nothing" >&2
   return 1
 }
 
