@@ -17,7 +17,8 @@ import com.migo.runtime.RuntimeConfig;
 import com.migo.runtime.callback.GameSessionListener;
 
 /**
- * Minimal Migo host for benchmarking: loads one game, no menu, no auth relay.
+ * Minimal Migo host for benchmarking: loads one game, no menu, and no account system unless the bundle asks for a
+ * signed-in player (BenchPlayerLogin).
  * Calls reportFullyDrawn() at first game frame so ActivityManager emits a
  * system-level "Fully drawn +Xms" cold-start signal (the harness reads that).
  */
@@ -49,10 +50,7 @@ public class BenchGameActivity extends MigoGameActivity {
 
     @Override
     protected RuntimeConfig onCreateRuntimeConfig() {
-        String asset = getIntent().getStringExtra("game_asset");
-        if (asset == null || asset.trim().isEmpty()) {
-            asset = "game";
-        }
+        String asset = gameAsset();
         deployGame(asset);
         RuntimeConfig.Builder builder = new RuntimeConfig.Builder(this)
                 // Off, as a product would ship it. It only registers an
@@ -104,6 +102,12 @@ public class BenchGameActivity extends MigoGameActivity {
         return builder.build();
     }
 
+    /** The directory under assets/ of the game this was launched with. */
+    private String gameAsset() {
+        String asset = getIntent().getStringExtra("game_asset");
+        return asset == null || asset.trim().isEmpty() ? "game" : asset;
+    }
+
     private final BenchPermissionHandler permissions = new BenchPermissionHandler(this);
     private final BenchSettingHandler settings = new BenchSettingHandler(this, permissions);
 
@@ -115,6 +119,8 @@ public class BenchGameActivity extends MigoGameActivity {
         session.setPermissionHandler(permissions);
         // openSetting: the app's page in Android's settings, where those permissions change (BenchSettingHandler).
         session.setSettingHandler(settings);
+        // login: a player of its own, for a bundle that says it signs one in (BenchPlayerLogin).
+        BenchPlayerLogin.apply(this, gameAsset(), session);
         // Game-ready comes from the game, not from the engine. See the comment on
         // onGameReady below for why that distinction is the whole point.
         session.setGameLogHandler(logJson -> {
