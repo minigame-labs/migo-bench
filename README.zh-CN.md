@@ -24,7 +24,7 @@
 设备 × 游戏矩阵 + 逐指标数据表(内存、启动、fps + 压力曲线、CPU、能耗)。
 华为 Mate 30 上对可下载的 v0.9.20 发布件的结论摘要,三款游戏(bunnymark/Pixi、endless-runner/Phaser、canvasmark/Canvas2D),每一格测量前都证明了画面在渲染:**内存 Migo 少 27–50% · CPU 少 2.4–2.9×(CPU 周期少 3.7–4.2×)· bunnymark 与 canvasmark 首帧快 32–34% · 可玩 bunnymark 快 19%、canvasmark 快 15% · fps 打平(两侧中位数都是 60,1% 低帧 59 vs 60)。** 反方向或读不出的两项照实写:本场次 endless-runner 可玩 Migo **慢** 27%(不是 v0.9.20 的回归,同日 v0.9.19 单跑读数相当),它的首帧差在噪声内 —— 先看 §1。2026-12-01/02 测量。endless-runner 的内存优势从 45% 降到 27%,是因为 v0.9.20 补上了 Phaser 要的深度/模板缓冲,v0.9.19 在这类驱动上根本没分配(RESULTS §9.5);bunnymark 与 canvasmark 不受影响。
 Android 上的 **C ABI 宿主**(不写 Java)对 Java SDK,同一发布、同一场次(v0.9.9):fps、CPU、内存均无实质回退 —— 见 RESULTS §10。
-✅ **重载扩展性依然稳健** —— 压测到 22 万个精灵(远超任何真实小游戏的常规负载):两侧拐点都在 4 万,整条曲线逐档持平或 Migo 高 1 fps。本行早先版本还写过"Migo 运行更凉",2026-08-23 复现不出来,已撤回 —— 详见 RESULTS §4。
+✅ **重载扩展性依然稳健** —— 压测到 22 万个精灵(远超任何真实小游戏的常规负载):两侧拐点都在 4 万,整条曲线逐档持平或 Migo 高 1–3 fps。本行早先版本还写过"Migo 运行更凉",2026-08-23 复现不出来,已撤回 —— 详见 RESULTS §4。
 
 ## 测什么(以及诚实的权重取舍)
 
@@ -55,14 +55,14 @@ shells/      webview-shell + migo-shell (Android, symmetric minimal apps, each l
              ios (Performance+ vs WKWebView) and macos (V8 vs WKWebView), the Apple arms
 scripts/     lib.sh, capture-*.sh, run.sh, parse.py, compare.py, resolve-migo-aar.sh
 baselines/   pinned reference result rows (regression gate compares new runs against these)
-out/         results.csv + raw logs (gitignored except results.csv)
-tests/       parse.py + compare.py fixture tests
+out/         results.csv, matrix.csv and the A/B sessions' CSVs that RESULTS.md publishes from; raw logs (gitignored)
+tests/       parse.py, compare.py and cpu_clusters.py tests
 .github/     host CI (pytest, script lint, webview-shell build, compare self-test)
 ```
 
 ## 测试纪律
 
-**[MEASURING.md](MEASURING.md) —— 怎么在这里取数而不骗自己。** 十三个陷阱,每一个都已经
+**[MEASURING.md](MEASURING.md) —— 怎么在这里取数而不骗自己。** 十六个陷阱,每一个都已经
 让这个仓库付出过代价:一个发布错的数字,或者白干一天。重新测量之前先读它。
 
 
@@ -138,7 +138,7 @@ WebView 壳构建,以及一个 compare 自检)——真机采集仍在本地完�
 
 ## Migo 版本钉定
 
-harness 接受 `--migo-aar <release-tag | local:PATH | sha>`,因此一个进行中的修复
+harness 接受 `--migo-aar <release-tag:TAG | local:PATH | sha:SHA>`,因此一个进行中的修复
 可以对照本地开发版 AAR 跑基准,已发布的数字则钉死某个 release tag。每条结果都会
 标注实际解析出的版本号。
 
