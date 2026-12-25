@@ -25,7 +25,7 @@ runtime that replaces the WebView.
 device × game matrix + per-metric tables (memory, startup, fps + stress curve, CPU, energy).
 TL;DR on a Huawei Mate 30 against the downloadable v0.9.20 release, across all three games (bunnymark Pixi, endless-runner Phaser, canvasmark Canvas2D), every cell proved to be rendering before it was measured: **memory Migo 27–50% less · CPU 2.4–2.9× less (3.7–4.2× fewer CPU cycles) · first frame 32–34% faster on bunnymark and canvasmark · game-ready 19% faster on bunnymark, 15% on canvasmark · fps a tie (60 median both sides; 1% low 59 vs 60).** Two readings go the other way or say nothing, and are stated as such: endless-runner game-ready is 27% *slower* on Migo this session (not a v0.9.20 regression — same-day v0.9.19 runs read alike), and its first frame is inside the noise — read §1. Measured 2026-12-01/02. endless-runner's memory lead fell from 45% to 27% because v0.9.20 now allocates the depth/stencil buffers Phaser asks for, which v0.9.19 silently failed to allocate (RESULTS §9.5); bunnymark and canvasmark are unaffected.
 The Android **C ABI host** (no Java) against the Java SDK, same release and session (v0.9.9): no material regression in fps, CPU or memory — RESULTS §10.
-✅ **Heavy-load scaling holds up** — stress-tested to 220k sprites (far past any real mini-game's normal load): the knee is at 40,000 sprites on both sides and the curve is level or 1 fps in Migo's favour the whole way. An earlier version of this line also claimed Migo ran cooler; that did not reproduce on 2026-08-23 and has been withdrawn — see RESULTS §4.
+✅ **Heavy-load scaling holds up** — stress-tested to 220k sprites (far past any real mini-game's normal load): the knee is at 40,000 sprites on both sides and the curve is level or 1–3 fps in Migo's favour the whole way. An earlier version of this line also claimed Migo ran cooler; that did not reproduce on 2026-08-23 and has been withdrawn — see RESULTS §4.
 
 **[JITLESS.md](JITLESS.md)** — what a V8 that cannot generate code costs, measured on
 hardware. HarmonyOS NEXT forbids third-party JIT, so this is the number that decides whether
@@ -42,14 +42,14 @@ opposite directions, and both dissolve into a single round when you look at the 
 that is the clearest demonstration this repo has of why n=3 ranges are not evidence.
 
 **[MEASURING.md](MEASURING.md)** — how to take a number here without fooling yourself.
-Thirteen traps, each one of which has already cost this repo a wrong published number or a
+Sixteen traps, each one of which has already cost this repo a wrong published number or a
 wasted day. Read it before you re-measure anything.
 
 ## What it measures (and the honest weighting)
 
 - **Headline — consistency & auditability + memory.** Migo bundles ONE runtime → identical
-  behaviour everywhere; WebView drifts across OEM/OS/versions. Migo is open, pinnable, fixable;
-  WebView is a black box that updates out-of-band. Memory footprint is measurably lower.
+  behaviour everywhere; WebView drifts across OEM/OS/versions. Migo ships in the app, at a version the
+  host pins; WebView is a black box that updates out-of-band. Memory footprint is measurably lower.
 - **Supporting — efficiency.** cold-start (game-ready), PSS memory, CPU, energy, size.
 - **Report-honestly — throughput.** fps usually ties; never led with. fps is Migo's *control*
   point (tunable, e.g. cap at 30 for battery), paired with energy.
@@ -75,8 +75,8 @@ shells/      webview-shell + migo-shell (Android, symmetric minimal apps, each l
              ios (Performance+ vs WKWebView) and macos (V8 vs WKWebView), the Apple arms
 scripts/     lib.sh, capture-*.sh, run.sh, parse.py, compare.py, resolve-migo-aar.sh
 baselines/   pinned reference result rows (regression gate compares new runs against these)
-out/         results.csv + raw logs (gitignored except results.csv)
-tests/       parse.py + compare.py fixture tests
+out/         results.csv, matrix.csv and the A/B sessions' CSVs that RESULTS.md publishes from; raw logs (gitignored)
+tests/       parse.py, compare.py and cpu_clusters.py tests
 .github/     host CI (pytest, script lint, webview-shell build, compare self-test)
 ```
 
@@ -156,7 +156,7 @@ push — real-device capture stays local (a hosted runner has no phone).
 
 ## Migo version pinning
 
-The harness takes `--migo-aar <release-tag | local:PATH | sha>` so a WIP fix benches against a
+The harness takes `--migo-aar <release-tag:TAG | local:PATH | sha:SHA>` so a WIP fix benches against a
 local dev AAR and published numbers pin a release tag. Every result stamps the resolved version.
 
 ## Game packages
