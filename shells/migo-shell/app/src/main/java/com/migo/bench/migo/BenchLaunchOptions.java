@@ -11,7 +11,7 @@ import org.json.JSONObject;
 /**
  * What a game's bundle says it is launched with, handed to the engine: {@code assets/<game>/launch-options.json}, the
  * JSON object a host launches a game with -- the scene, the query of the link that opened it, who referred it.
- * migo-conformance's build.sh puts one in a bundle that checks them; a benchmark game carries none and is launched with
+ * the conformance suite puts one in a bundle that checks them; a benchmark game carries none and is launched with
  * the defaults.
  *
  * <p>Through reflection, for {@link BenchNetworkPolicy}'s reason: {@code RuntimeConfig.Builder.setLaunchOptions} is

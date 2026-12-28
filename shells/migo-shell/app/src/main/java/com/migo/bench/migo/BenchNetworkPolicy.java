@@ -17,7 +17,7 @@ import java.util.Locale;
  * The network a game's bundle says it needs, handed to the engine: {@code assets/<game>/network-policy.json}, in the
  * JSON a host gives the engine -- a domain list or {@code "unrestricted"} per channel ({@code request},
  * {@code download}, {@code upload}, {@code socket}, {@code tcp}, {@code udp}), {@code allowPlainHttp}, {@code lan}.
- * migo-conformance's build.sh puts one in a bundle whose checks reach the network; a benchmark game carries none and
+ * the conformance suite puts one in a bundle whose checks reach the network; a benchmark game carries none and
  * gets none, which is what a product grants by default.
  *
  * <p>Through reflection, because this shell builds against every published SDK (the harness reproduces any release's

@@ -10,7 +10,7 @@ import java.util.UUID;
 
 /**
  * A signed-in player for a game whose bundle says it signs one in before it starts: {@code assets/<game>/player-login},
- * which migo-conformance's build.sh puts there and its desktop runner answers with the player's {@code
+ * which the conformance suite's build script puts there and its desktop runner answers with the player's {@code
  * --anonymous-login}. Without an account system behind it, {@code login} fails, and a game that passes no {@code fail}
  * waits on a black screen for good. {@code login} answers an id that stays the same for the game on this install and
  * {@code checkSession} holds; there is no profile to give, so the rest stays unsupported. A benchmark game carries no

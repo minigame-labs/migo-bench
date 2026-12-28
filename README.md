@@ -3,8 +3,7 @@
 [English](README.md) | [中文](README.zh-CN.md)
 
 Reproducible **Migo vs Android System WebView** benchmarks — the same game, same device,
-same interaction script, on both runtimes. The evidence behind Migo's positioning as the native
-runtime that replaces the WebView.
+same interaction script, on both runtimes.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/headline-dark.svg">
@@ -13,23 +12,18 @@ runtime that replaces the WebView.
 
 <sub>Mate 30 · release build · 3 games (Pixi/WebGL, Phaser/WebGL, Canvas2D) · every bar traces to a pinned Migo version. Full per-metric tables → **[RESULTS.md](RESULTS.md)** (中文) / **[RESULTS.en.md](RESULTS.en.md)**.</sub>
 
-> **Status — Migo is pre-1.0, actively shipping.** Each release publishes a runnable, attested AAR in [minigame-labs/migo-runtime/releases](https://github.com/minigame-labs/migo-runtime/releases), from v0.9.19 on — reproduce a number yourself with `--migo-aar release-tag:v0.9.20`. Tables measured with an earlier version name the version they used; those AARs are no longer published. This repo is the public, auditable evidence trail behind those numbers.
+To reproduce a number, pass `--migo-aar release-tag:v0.9.20`: the AAR comes from the [migo-runtime releases](https://github.com/minigame-labs/migo-runtime/releases), which start at v0.9.19. Tables measured with an earlier version name it; those AARs are no longer published. The same scripts also serve as Migo's performance regression test.
 
-> This repo is both a **showcase** (adopters/skeptics can re-run it) and a **regression
-> harness** (every Migo optimization/fix re-runs the same comparison against a baseline).
-> A credible, reproducible benchmark *is* the marketing artifact — credibility is the sell.
-
-## 📊 Results report
+## Results
 
 **[RESULTS.md（中文,默认）](RESULTS.md)** · **[RESULTS.en.md (English)](RESULTS.en.md)** —
 device × game matrix + per-metric tables (memory, startup, fps + stress curve, CPU, energy).
-TL;DR on a Huawei Mate 30 against the downloadable v0.9.20 release, across all three games (bunnymark Pixi, endless-runner Phaser, canvasmark Canvas2D), every cell proved to be rendering before it was measured: **memory Migo 27–50% less · CPU 2.4–2.9× less (3.7–4.2× fewer CPU cycles) · first frame 32–34% faster on bunnymark and canvasmark · game-ready 19% faster on bunnymark, 15% on canvasmark · fps a tie (60 median both sides; 1% low 59 vs 60).** Two readings go the other way or say nothing, and are stated as such: endless-runner game-ready is 27% *slower* on Migo this session (not a v0.9.20 regression — same-day v0.9.19 runs read alike), and its first frame is inside the noise — read §1. Measured 2026-12-01/02. endless-runner's memory lead fell from 45% to 27% because v0.9.20 now allocates the depth/stencil buffers Phaser asks for, which v0.9.19 silently failed to allocate (RESULTS §9.5); bunnymark and canvasmark are unaffected.
+On a Huawei Mate 30 against the downloadable v0.9.20 release, across all three games (bunnymark Pixi, endless-runner Phaser, canvasmark Canvas2D), every cell proved to be rendering before it was measured: **memory Migo 27–50% less · CPU 2.4–2.9× less (3.7–4.2× fewer CPU cycles) · first frame 32–34% faster on bunnymark and canvasmark · game-ready 19% faster on bunnymark, 15% on canvasmark · fps a tie (60 median both sides; 1% low 59 vs 60).** Two readings are not in Migo's favour: endless-runner game-ready is 27% *slower* on Migo this session (not a v0.9.20 regression — same-day v0.9.19 runs read alike), and its first frame is inside the noise — read §1. Measured 2026-12-01/02. endless-runner's memory lead fell from 45% to 27% because v0.9.20 now allocates the depth/stencil buffers Phaser asks for, which v0.9.19 silently failed to allocate (RESULTS §9.5); bunnymark and canvasmark are unaffected.
 The Android **C ABI host** (no Java) against the Java SDK, same release and session (v0.9.9): no material regression in fps, CPU or memory — RESULTS §10.
-✅ **Heavy-load scaling holds up** — stress-tested to 220k sprites (far past any real mini-game's normal load): the knee is at 40,000 sprites on both sides and the curve is level or 1–3 fps in Migo's favour the whole way. An earlier version of this line also claimed Migo ran cooler; that did not reproduce on 2026-08-23 and has been withdrawn — see RESULTS §4.
+**Load scaling**, up to 220,000 sprites: the knee is at 40,000 sprites on both sides and the curve is level or 1–3 fps in Migo's favour the whole way. See RESULTS §4.
 
 **[JITLESS.md](JITLESS.md)** — what a V8 that cannot generate code costs, measured on
-hardware. HarmonyOS NEXT forbids third-party JIT, so this is the number that decides whether
-Migo's performance there may be spoken about at all. Two findings: `--jitless` does not slow
+an Android device, as an estimate for HarmonyOS NEXT phones, which give apps no JIT. Two findings: `--jitless` does not slow
 WebAssembly down, it **removes** it (`typeof WebAssembly === "undefined"`); and while the three
 steady-state games all tie at a vsync-capped 60 fps, the stress ramp shows the cap was hiding
 everything — the 60 fps knee moves from **40,000 sprites to 2,000**, and at equal load jitless
@@ -39,22 +33,21 @@ returns 2.4× to 16× fewer frames.
 anything. It does not: twelve cells, not one moved above §4b's noise floor, for +1.29 MiB of
 `.so` — enough to put `.text` 44 KB over its own size budget. Two cells did cross the floor, in
 opposite directions, and both dissolve into a single round when you look at the paired deltas;
-that is the clearest demonstration this repo has of why n=3 ranges are not evidence.
+n=3 ranges are not evidence.
 
-**[MEASURING.md](MEASURING.md)** — how to take a number here without fooling yourself.
-Sixteen traps, each one of which has already cost this repo a wrong published number or a
-wasted day. Read it before you re-measure anything.
+**[MEASURING.md](MEASURING.md)** — how to measure, and sixteen mistakes to avoid. Read it before you
+re-measure anything.
 
-## What it measures (and the honest weighting)
+## What it measures
 
-- **Headline — consistency & auditability + memory.** Migo bundles ONE runtime → identical
+- **Consistency and memory.** Migo bundles ONE runtime → identical
   behaviour everywhere; WebView drifts across OEM/OS/versions. Migo ships in the app, at a version the
   host pins; WebView is a black box that updates out-of-band. Memory footprint is measurably lower.
-- **Supporting — efficiency.** cold-start (game-ready), PSS memory, CPU, energy, size.
-- **Report-honestly — throughput.** fps usually ties; never led with. fps is Migo's *control*
+- **Efficiency.** cold-start (game-ready), PSS memory, CPU, energy, size.
+- **Frame rate.** Usually a tie. fps is Migo's *control*
   point (tunable, e.g. cap at 30 for battery), paired with energy.
 
-### Measurement sources (system-level, app-agnostic; disclosed)
+### Measurement sources (system-level, app-agnostic)
 
 Every headline metric is read from Android, not the app's self-report. fps uses a **layered**
 source recorded per row as `fps_source`:
@@ -83,7 +76,6 @@ tests/       parse.py, compare.py and cpu_clusters.py tests
 ## Discipline
 
 - WebView baseline is a **modern** shell (compileSdk 34) — never an old template.
-- Lead with consistency/memory; report fps honestly (it ties).
 - Every result row carries **provenance**: migo version, device, WebView version, harness
   version, timestamp, `fps_source`. Results are tied to an exact Migo version (auditability).
 
@@ -96,7 +88,7 @@ python3 scripts/parse.py --header-only > out/results.csv
 bash scripts/run.sh --runtime webview --game bunnymark --device <SERIAL> --duration 60 --cold-runs 3
 # Migo (pin a version: local dev AAR, a release tag, or a git sha):
 bash scripts/run.sh --runtime migo --game bunnymark --device <SERIAL> --duration 60 --cold-runs 3 \
-     --migo-aar local:$HOME/wkspace/migo/platforms/android/dist/migo-release.aar
+     --migo-aar release-tag:v0.9.20
 column -t -s, out/results.csv
 ```
 

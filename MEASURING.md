@@ -279,9 +279,8 @@ mean was not even comparable. Say which statistic you used.
 
 `scripts/stress-ab.sh` given a `local:`-prefixed AAR path silently never ran the
 Migo side and carried on to produce a report. It now rejects both misuse forms.
-`runners/verdict.sh` in migo-conformance had the same shape — a suite that
-asserted nothing reported "0 assertions" as success, and stayed dead for three
-weeks.
+Another test suite had the same shape: one that asserted nothing reported
+"0 assertions" as success for three weeks.
 
 > **Rule.** "Did no work" and "did the work" must not produce the same exit code.
 
@@ -334,7 +333,7 @@ headline chart said "Migo faster (2 of 3)" and quoted a memory figure of ~42%
 while RESULTS.md said 3 of 3 and 47–61%.
 
 > **Rule.** A re-measurement is not finished until `RESULTS.md`, `RESULTS.en.md`,
-> both READMEs, the headline SVGs, and `../migo-www` all say the same thing.
+> both READMEs, the headline SVGs, and the website all say the same thing.
 
 ---
 
@@ -447,7 +446,7 @@ controlled as a phone the harness owns:
 8. Full-frame rendering verified by pixels on both sides.
 9. Audio, if it is in scope, verified with `game-audio-probe` and actually
    heard — not inferred from "AudioThread started".
-10. `RESULTS.md` + `RESULTS.en.md` + both READMEs + headline SVGs + `migo-www`
+10. `RESULTS.md` + `RESULTS.en.md` + both READMEs + headline SVGs + the website
     updated together, and anything withdrawn is said to be withdrawn.
 
 ## A side-by-side video, and what it may be used to say
