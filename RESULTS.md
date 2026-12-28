@@ -13,7 +13,7 @@
 >
 > 1. **endless-runner 的内存优势比 v0.9.19 那场小得多(−45% → −27%),原因在引擎、方向是对的**:v0.9.19 在 GLES 3 驱动上
 >    根本没分配 WebGL 的 `DEPTH_STENCIL` 渲染缓冲(驱动拒绝这个无尺寸格式,缓冲没有存储、帧缓冲不完整),而 Phaser 3 的每个全屏
->    渲染目标都要一个。v0.9.20 按 `DEPTH24_STENCIL8` 分配(migo-engine #912,WebView 同样分配),GPU 内存多约 60 MB。
+>    渲染目标都要一个。v0.9.20 按 `DEPTH24_STENCIL8` 分配(WebView 同样分配),GPU 内存多约 60 MB。
 >    也就是说,v0.9.19 的那部分"省"是缺陷省的。真机二分与细节见 §9.5。
 > 2. **启动:派生头条六项里 5 项更快,其中 endless-runner 首帧(−39 ms)低于 ~50 ms 噪声下限,不引用;
 >    endless-runner 可玩 Migo 慢 27%**(三轮 816–841 ms 对 WebView 638–647 ms,区间不重叠),照实写。这不是 v0.9.20 的回归:
@@ -224,8 +224,8 @@ bash scripts/stress-ab.sh <SERIAL> <path/to/migo-release.aar>
 
 **被测提交** `9e32a309`(master),`sha:` 路径构建的 **release** AAR。
 这一场次的数字曾是 §1 和 §3 展示的那一组,直到 §9.2 那一场。
-v0.9.6 之后进来的与 Android 有关的主要是 #174(精灵批处理、文本快路径、延迟 shader link、
-mip 链)与 #175(离屏 Canvas2D 共享 Skia context,默认关),其余 #176–#189 是 Apple 平台层,
+v0.9.6 之后进来的与 Android 有关的主要是精灵批处理、文本快路径、延迟 shader link、
+mip 链,以及离屏 Canvas2D 共享 Skia context(默认关),其余是 Apple 平台层,
 对 Android 不出货任何代码路径。
 
 **装置与 §5 完全一致**:`scripts/bench-matrix.sh`,3 轮交错,每格 60 秒、`--cold-runs 3`,
@@ -273,8 +273,8 @@ WebView `com.huawei.webview 114.0.5.302`。原始行在 `out/matrix.csv` 最后 
 ### 9.2 `v0.9.9`(2026-09-26)—— 锚回可下载的发布件
 
 **被测构建** `release-tag:v0.9.9`,发布页上的 `migo-0.9.9-android.aar`。§9.3 之前,§1 和 §3 展示的就是这一组数字。
-与 §9.1 之间进来的 Android 相关改动:GPU 就绪等待 2→10 s(#303,只影响冷启动的容错,不影响稳态),
-其余是 Windows/Linux/Apple 平台层与 C ABI 宿主的图片解码(#311,只在不走 Java 的 C 宿主里生效)。
+与 §9.1 之间进来的 Android 相关改动:GPU 就绪等待 2→10 s(只影响冷启动的容错,不影响稳态),
+其余是 Windows/Linux/Apple 平台层与 C ABI 宿主的图片解码(只在不走 Java 的 C 宿主里生效)。
 
 **装置与 §5 一致**,并多了两道这一轮之前没有的门:
 每格测量前 `assert_renders` 证明画面在渲染(MEASURING.md §11 —— 起因是 C ABI 宿主曾在黑屏上照样打印 `fps=60`),
@@ -410,8 +410,8 @@ WebView `com.huawei.webview 114.0.5.302`(与 §9.2–§9.4 同一构建)。原�
 **endless-runner 的内存优势为什么变小了:引擎补上了一个漏分配。** v0.9.19 在 GLES 3 驱动上把 WebGL 的 `DEPTH_STENCIL`
 渲染缓冲格式原样交给驱动,驱动拒绝这个无尺寸格式(INVALID_ENUM):缓冲没有存储,挂着它的帧缓冲不完整。Phaser 3 给它的
 每个全屏渲染目标都要一个深度/模板缓冲,所以 v0.9.19 上这些缓冲根本没分配——省下的约 60 MB GPU 内存是缺陷省的,
-同一个缺陷让 Kaplay 什么都画不出来。migo-engine #912 把它按 `DEPTH24_STENCIL8` 分配(WebGL 2 如此规定,WebView 也这样做)。
-真机二分(相邻合并点各构建一个 AAR,endless-runner `dumpsys meminfo` 的 GL mtrack):#911 87 MB → #912 147 MB,之后不再变化。
+同一个缺陷让 Kaplay 什么都画不出来。v0.9.20 把它按 `DEPTH24_STENCIL8` 分配(WebGL 2 如此规定,WebView 也这样做)。
+真机二分(相邻合并点各构建一个 AAR,endless-runner `dumpsys meminfo` 的 GL mtrack):改动前 87 MB → 改动后 147 MB,之后不再变化。
 所以 §9.4 里 endless-runner 的 −45% 有一部分来自这个缺陷;本场次是两边分配同样缓冲时的比较。bunnymark 与 canvasmark 不要
 这种缓冲,同日 A/B 里它们的 GL mtrack 只差 1–2 MB。
 
@@ -448,7 +448,7 @@ WebView 一侧与本场次一致。紧接着重跑(本场次)没有复现;同一
 C ABI 的 CPU 低 11–13%,**不当作 C ABI 更快引用**:两臂的宿主不对称 —— Java 臂每帧多一次 Choreographer 回调与一次 JNI,
 C 宿主没有;这正是 C ABI 该省下的那部分,但 n=3、单设备,只支撑"没有变差"这一个结论。
 
-> **这一节之前的一次冒烟(v0.9.7)不作数,原因写在这里:** 那时 C 宿主根本没有图片解码器(migo #311),
+> **这一节之前的一次冒烟(v0.9.7)不作数,原因写在这里:** 那时 C 宿主根本没有图片解码器,
 > endless-runner 在黑屏上照样打印 `fps=60`,于是 C 臂的 CPU 与内存"更低"是因为它什么都没画。
 > 现在每格测量前都有 `assert_renders`,同样的情况会让那一格失败,而不是出一个好看的数字。
 
@@ -605,7 +605,7 @@ Networking 中转在 A12 上是 13–17%,在 A17 Pro 上是 4.5–6.9%,差距的
   能耗(MEASURING §14)。
 - **v0.9.16:偶发黑屏修复**。XS Max 上 endless-runner 约四次启动一次黑屏(v0.9.14、v0.9.15 都有):WebKit 在 Worker 的
   同步请求期间照常触发计时器,适配器排在零延迟计时器上的 `load` 在游戏包执行到一半时就派发了,Phaser 从未创建。
-  生产端现在把同步调用期间到达的计时器与 socket 事件留到脚本结束后再跑(migo #340),每帧的工作不变。
+  生产端现在把同步调用期间到达的计时器与 socket 事件留到脚本结束后再跑,每帧的工作不变。
 - **装置修正(2026-09-28)**:两个 bench App 改为在首次布局、且方向已是本次运行的方向之后才启动游戏
   (`BenchViewController.startGame`)。之前横屏游戏会先在竖屏窗口(XS Max 上 1242×2688)里排版,Migo 臂的横屏格测的是
   排错形状的游戏。同日早些时候用 v0.9.15 测的一批(`ios_ab_20260928T061424Z.csv`)因此作废:修正前后 Migo 臂几乎不变
@@ -666,5 +666,5 @@ canvasmark 5.0 / 6.9 / 8.6 / 0.0。同机 v0.9.18 的独显一组(`out/macos_ab_
   Migo 把 JS、渲染与合成都放在 App 一个进程里,合计 11.5–16.8%。
 - **内存**(核显):Migo 三款都更低——bunnymark 低 10 MiB、canvasmark 低 11 MiB、endless-runner 低 103 MiB(一半)。
 - **fps 持平**(两臂中位都是 60),不是"JS 更快"的证据;而且两臂 JS 引擎不同,这里本就不比 JS。
-- **核显一组要 v0.9.19**:v0.9.18 在固定核显时 Migo 窗口全黑(ANGLE 默认取了独显;migo #348 修复),那时核显一组测不了。
+- **核显一组要 v0.9.19**:v0.9.18 在固定核显时 Migo 窗口全黑(ANGLE 默认取了独显;v0.9.19 修复),那时核显一组测不了。
 - 一台 Intel Mac 的结果,不代表 Apple silicon;CPU 时间不是能耗。

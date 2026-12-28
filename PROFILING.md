@@ -112,7 +112,7 @@ scripts/heap-profile.sh --device SERIAL --migo-aar local:PATH --symbols DIR [--g
 
 - Profile an AAR built from the same tree with its symbols kept (release, `CARGO_PROFILE_RELEASE_STRIP=false`, the
   config's `-s`/`--strip-all` dropped), and pass the directory holding that `libmigo.so`. perfetto matches by build
-  ID, which Android builds carry since engine #871; a library without one cannot be symbolized at all.
+  ID, which Android builds carry since v0.9.20; a library without one cannot be symbolized at all.
 - A release AAR without symbols still splits the heap by library (engine vs GL driver vs system), which is enough to
   compare two builds in one session.
 - Two failure modes look like data and are refused by the script: at a 4 KiB sampling interval the engine's startup

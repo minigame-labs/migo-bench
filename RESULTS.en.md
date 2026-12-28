@@ -7,7 +7,7 @@
 > Test build: Migo **release** (opt-z + LTO, the shipping config), host configured as a product would ship it (`setDebugEnabled(false)`).
 > **Sections 1 and 3 were re-measured on 2026-12-01/02 (UTC, one continuous run across midnight) against v0.9.20**; the harness record and how to read it are in section 9.5. Sections 4 (heavy load), 10 (C ABI host), 11 (iOS) and 12 (macOS) are earlier sessions, each dated where it appears. Four things to know:
 >
-> 1. **endless-runner's memory lead is much smaller than in the v0.9.19 session (−45% → −27%), for an engine reason, and the right way round**: on a GLES 3 driver v0.9.19 never allocated WebGL `DEPTH_STENCIL` renderbuffers (the driver refused the unsized format: no storage, an incomplete framebuffer), and Phaser 3 asks for one on every full-frame render target. v0.9.20 allocates them as `DEPTH24_STENCIL8` (migo-engine #912; WebView allocates them too), some 60 MB more GPU memory. That part of v0.9.19's "saving" was a defect. The on-device bisection is in section 9.5.
+> 1. **endless-runner's memory lead is much smaller than in the v0.9.19 session (−45% → −27%), for an engine reason, and the right way round**: on a GLES 3 driver v0.9.19 never allocated WebGL `DEPTH_STENCIL` renderbuffers (the driver refused the unsized format: no storage, an incomplete framebuffer), and Phaser 3 asks for one on every full-frame render target. v0.9.20 allocates them as `DEPTH24_STENCIL8` (WebView allocates them too), some 60 MB more GPU memory. That part of v0.9.19's "saving" was a defect. The on-device bisection is in section 9.5.
 > 2. **Startup: the generated headline has five of six faster; endless-runner first frame (−39 ms) is under the ~50 ms noise floor and not quoted; endless-runner game-ready is 27% slower on Migo** (816–841 ms against WebView's 638–647 ms over three rounds, no overlap), reported as it is. It is not a v0.9.20 regression: same-day alternating runs read v0.9.19 755–776 ms and v0.9.20 680–801 ms; this cell drifts a lot between sessions (the 11-19 session read v0.9.19 at 531 ms), section 7.
 > 3. **The matrix run just before this session was excluded, its rows kept**: every Migo cell of it read 25–33 MB more PSS, and neither the immediate repeat (this session) nor same-day A/B runs reproduced it; the cause was not found. Its 18 rows are in `out/excluded_matrix_20261201T213940Z.csv`; the reasoning is in section 9.5.
 > 4. **The C ABI host on Android** (no Java; links the released `migo-<v>-capi-android-arm64.tar.gz`) against the Java SDK in one session: no material regression, section 10 (v0.9.9). Since section 9.4 the WebView arm carries no layer the test app added (MEASURING.md §7).
@@ -208,7 +208,7 @@ One entry per full re-measure: which build was under test, whether the harness c
 
 ### 9.1 `9e32a309` (2026-09-06) — everything merged after v0.9.6
 
-**Commit under test** `9e32a309` (master), a **release** AAR built through the `sha:` path. These were the numbers sections 1 and 3 showed, until the session in 9.2. What arrived since v0.9.6 and touches Android is #174 (sprite batching, text fast path, deferred shader links, mip chains) and #175 (offscreen Canvas2D sharing one Skia context, off by default); #176–#189 are the Apple platform layer and ship no Android code path.
+**Commit under test** `9e32a309` (master), a **release** AAR built through the `sha:` path. These were the numbers sections 1 and 3 showed, until the session in 9.2. What arrived since v0.9.6 and touches Android is sprite batching, text fast path, deferred shader links, mip chains, and offscreen Canvas2D sharing one Skia context, off by default; the rest is the Apple platform layer and ship no Android code path.
 
 **Harness identical to section 5**: `scripts/bench-matrix.sh`, three interleaved rounds, 60 s per cell, `--cold-runs 3`, **all 18 cells through the cold gate** (soc 29994–34493 mC against a 35000 threshold; longest wait 135 s), **zero failed cells**. 2026-09-06T07:10:58Z – 07:53:18Z. Device TAS-AN00 / Android 12 / SDK 31, WebView `com.huawei.webview 114.0.5.302`. Raw rows: last 18 of `out/matrix.csv`.
 
@@ -239,8 +239,8 @@ One entry per full re-measure: which build was under test, whether the harness c
 ### 9.2 `v0.9.9` (2026-09-26) — anchored back to a downloadable release
 
 **Build under test** `release-tag:v0.9.9`, `migo-0.9.9-android.aar` from the releases page. These were the numbers sections 1 and 3 showed until 9.3.
-Android-relevant changes since 9.1: the GPU readiness wait went from 2 s to 10 s (#303, cold-start tolerance only, nothing in steady state);
-the rest is the Windows/Linux/Apple platform layers and image decoding for the C ABI host (#311, which only takes effect in a host without Java).
+Android-relevant changes since 9.1: the GPU readiness wait went from 2 s to 10 s (cold-start tolerance only, nothing in steady state);
+the rest is the Windows/Linux/Apple platform layers and image decoding for the C ABI host (which only takes effect in a host without Java).
 
 **Harness as in section 5**, plus two gates this pass is the first to have:
 every cell proves the screen is drawing before it is measured (`assert_renders`, MEASURING.md section 11 — prompted by the C ABI host printing `fps=60` over a black screen),
@@ -366,7 +366,7 @@ are for their session.
 - ⚖️ **Game-ready**: bunnymark −96 ms and canvasmark −57 ms (no overlap) readable; **endless-runner 174 ms slower on Migo**, no overlap, reported as it is, not a v0.9.20 regression (note 2 at the top).
 - = **fps a tie**; 60 fps is the vsync cap; 1% low Migo 59 / WebView 60.
 
-**Why endless-runner's memory lead shrank: the engine now allocates a buffer it used to drop.** On a GLES 3 driver, v0.9.19 passed WebGL's `DEPTH_STENCIL` renderbuffer format through as it was, and the driver refused the unsized format (INVALID_ENUM): the buffer had no storage and a framebuffer it was attached to was incomplete. Phaser 3 asks for a depth/stencil buffer on every full-frame render target, so on v0.9.19 none of them was ever allocated — some 60 MB of GPU memory saved by a defect, the same one that left Kaplay drawing nothing. migo-engine #912 allocates them as `DEPTH24_STENCIL8`, as WebGL 2 specifies and WebView does. Bisected on the device (an AAR built at each neighbouring merge, endless-runner's GL mtrack in `dumpsys meminfo`): #911 87 MB → #912 147 MB, unchanged after. So part of section 9.4's endless-runner −45% came from that defect; this session compares the two runtimes allocating the same buffers. bunnymark and canvasmark ask for no such buffer; in the same-day A/B their GL mtrack moved 1–2 MB.
+**Why endless-runner's memory lead shrank: the engine now allocates a buffer it used to drop.** On a GLES 3 driver, v0.9.19 passed WebGL's `DEPTH_STENCIL` renderbuffer format through as it was, and the driver refused the unsized format (INVALID_ENUM): the buffer had no storage and a framebuffer it was attached to was incomplete. Phaser 3 asks for a depth/stencil buffer on every full-frame render target, so on v0.9.19 none of them was ever allocated — some 60 MB of GPU memory saved by a defect, the same one that left Kaplay drawing nothing. v0.9.20 allocates them as `DEPTH24_STENCIL8`, as WebGL 2 specifies and WebView does. Bisected on the device (an AAR built at each neighbouring merge, endless-runner's GL mtrack in `dumpsys meminfo`): 87 MB before the change, 147 MB after, unchanged after. So part of section 9.4's endless-runner −45% came from that defect; this session compares the two runtimes allocating the same buffers. bunnymark and canvasmark ask for no such buffer; in the same-day A/B their GL mtrack moved 1–2 MB.
 
 **One session excluded (its rows kept).** A matrix run just before this one (2026-12-01T21:39Z–22:25Z), started right after the v0.9.20 AAR was first installed into the shell, read 25–33 MB more Migo PSS in every cell (mostly native heap: bunnymark 57 MB against 24 MB here), its WebView arm matching this session's. Repeated straight after (this session) it did not reproduce, nor did same-day v0.9.19 / v0.9.20 A/B runs with `run.sh` (20 s and 60 s, the matrix's own arguments included; at 60 s bunnymark 124.5 / 129.5 MB, canvasmark 104.7 / 109.2 MB). Not explained. Its 18 rows are in `out/excluded_matrix_20261201T213940Z.csv`, not in `out/results.csv`.
 
@@ -396,7 +396,7 @@ This is the evidence for "Android performance with no material regression" in th
 The C ABI's 11–13% lower CPU is **not quoted as the C ABI being faster**: the hosts are asymmetric — the Java arm pays one Choreographer callback and one JNI call per frame
 that the C host does not, which is what the C ABI should save, but with n=3 on one device the data supports only "not worse".
 
-> **An earlier smoke run (v0.9.7) does not count, and here is why:** the C host had no image decoder at all then (migo #311);
+> **An earlier smoke run (v0.9.7) does not count, and here is why:** the C host had no image decoder at all then;
 > endless-runner kept printing `fps=60` over a black screen, so the C arm's "lower" CPU and memory were a host drawing nothing.
 > Every cell now runs `assert_renders` before it is measured, and the same situation fails the cell instead of producing a flattering number.
 
@@ -581,7 +581,7 @@ Pro, and it is most of the difference. One phone's result does not stand for iOS
   Max (v0.9.14 and v0.9.15 alike): WebKit keeps firing a Worker's timers during a synchronous request, so the adapter's
   `load` event, queued on a zero-delay timer, fired while the game's bundle was still being evaluated, and Phaser was
   never created. The producer now holds timers and socket events that arrive during a synchronous call until the script
-  that made it has finished (migo #340); a frame's work is unchanged.
+  that made it has finished; a frame's work is unchanged.
 - **Harness correction (2026-09-28)**: both bench apps now start the game at the first layout in the run's orientation
   (`BenchViewController.startGame`). Before, a landscape game laid out in a portrait window first (1242x2688 on the XS
   Max), and the Migo arm's landscape cells measured a game laid out for the wrong shape. A set measured with v0.9.15
@@ -650,5 +650,5 @@ Reading it:
 - **fps ties** (a median of 60 in both arms). That is not evidence of faster JS, and with two different engines this A/B
   does not compare JS at all.
 - **The integrated set needs v0.9.19**: with the integrated GPU pinned, v0.9.18's Migo window was black (ANGLE took the
-  discrete GPU by default; fixed in migo #348), so that set could not be measured before.
+  discrete GPU by default; fixed in v0.9.19), so that set could not be measured before.
 - One Intel Mac says nothing about Apple silicon, and CPU time is not energy.

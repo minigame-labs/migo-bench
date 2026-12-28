@@ -12,30 +12,26 @@
 
 <sub>Mate 30 · release 构建 · 3 款游戏(Pixi/WebGL、Phaser/WebGL、Canvas2D)· 每根柱子都可溯源到一个钉死的 Migo 版本。完整逐指标数据表 → **[RESULTS.md](RESULTS.md)**(中文)/ **[RESULTS.en.md](RESULTS.en.md)**。</sub>
 
-> **状态 —— Migo 尚处 pre-1.0,持续迭代发布中。** 自 v0.9.19 起,每个版本都在 [minigame-labs/migo-runtime/releases](https://github.com/minigame-labs/migo-runtime/releases) 发布可运行、带认证的 AAR —— 用 `--migo-aar release-tag:v0.9.20` 即可自行复现。用更早版本测得的表格注明了所用版本,那些 AAR 已不再公开发布。本仓库就是这些数字背后公开、可审计的证据链。
+自 v0.9.19 起,每个版本都在 [minigame-labs/migo-runtime/releases](https://github.com/minigame-labs/migo-runtime/releases) 发布可运行、带认证的 AAR —— 用 `--migo-aar release-tag:v0.9.20` 即可自行复现。用更早版本测得的表格注明了所用版本,那些 AAR 已不再公开发布。同一套脚本也用作 Migo 的性能回归测试。
 
-> 本仓库兼具两个身份:**展示窗口**(采纳者/怀疑者都能自行重跑)与**回归测试框架**
-> (每一次 Migo 的优化/修复,都用同一套对比重新跑一遍,对照基线)。
-> 一个可信、可复现的基准测试*本身就是*营销物料 —— 可信度就是卖点。
-
-## 📊 结果报告
+## 结果
 
 **[RESULTS.md(中文,默认)](RESULTS.md)** · **[RESULTS.en.md (English)](RESULTS.en.md)** ——
 设备 × 游戏矩阵 + 逐指标数据表(内存、启动、fps + 压力曲线、CPU、能耗)。
-华为 Mate 30 上对可下载的 v0.9.20 发布件的结论摘要,三款游戏(bunnymark/Pixi、endless-runner/Phaser、canvasmark/Canvas2D),每一格测量前都证明了画面在渲染:**内存 Migo 少 27–50% · CPU 少 2.4–2.9×(CPU 周期少 3.7–4.2×)· bunnymark 与 canvasmark 首帧快 32–34% · 可玩 bunnymark 快 19%、canvasmark 快 15% · fps 打平(两侧中位数都是 60,1% 低帧 59 vs 60)。** 反方向或读不出的两项照实写:本场次 endless-runner 可玩 Migo **慢** 27%(不是 v0.9.20 的回归,同日 v0.9.19 单跑读数相当),它的首帧差在噪声内 —— 先看 §1。2026-12-01/02 测量。endless-runner 的内存优势从 45% 降到 27%,是因为 v0.9.20 补上了 Phaser 要的深度/模板缓冲,v0.9.19 在这类驱动上根本没分配(RESULTS §9.5);bunnymark 与 canvasmark 不受影响。
+华为 Mate 30 上对可下载的 v0.9.20 发布件的结论摘要,三款游戏(bunnymark/Pixi、endless-runner/Phaser、canvasmark/Canvas2D),每一格测量前都证明了画面在渲染:**内存 Migo 少 27–50% · CPU 少 2.4–2.9×(CPU 周期少 3.7–4.2×)· bunnymark 与 canvasmark 首帧快 32–34% · 可玩 bunnymark 快 19%、canvasmark 快 15% · fps 打平(两侧中位数都是 60,1% 低帧 59 vs 60)。** 有两项不占优:本场次 endless-runner 可玩 Migo **慢** 27%(不是 v0.9.20 的回归,同日 v0.9.19 单跑读数相当),它的首帧差在噪声内 —— 先看 §1。2026-12-01/02 测量。endless-runner 的内存优势从 45% 降到 27%,是因为 v0.9.20 补上了 Phaser 要的深度/模板缓冲,v0.9.19 在这类驱动上根本没分配(RESULTS §9.5);bunnymark 与 canvasmark 不受影响。
 Android 上的 **C ABI 宿主**(不写 Java)对 Java SDK,同一发布、同一场次(v0.9.9):fps、CPU、内存均无实质回退 —— 见 RESULTS §10。
-✅ **重载扩展性依然稳健** —— 压测到 22 万个精灵(远超任何真实小游戏的常规负载):两侧拐点都在 4 万,整条曲线逐档持平或 Migo 高 1–3 fps。本行早先版本还写过"Migo 运行更凉",2026-08-23 复现不出来,已撤回 —— 详见 RESULTS §4。
+**负载扩展性**,压测到 22 万个精灵:两侧拐点都在 4 万,整条曲线逐档持平或 Migo 高 1–3 fps。详见 RESULTS §4。
 
-## 测什么(以及诚实的权重取舍)
+## 测什么
 
-- **头条指标 —— 一致性与可审计性 + 内存。** Migo 只打包一套运行时 → 所有设备行为一致;
-  WebView 则随 OEM/系统/版本漂移。Migo 随 App 打包、版本由宿主钉定;WebView 是一个
-  脱离你控制、异步更新的黑盒。内存占用有可测量的下降。
-- **支撑指标 —— 效率。** 冷启动(游戏就绪)、PSS 内存、CPU、能耗、体积。
-- **诚实披露 —— 吞吐量。** fps 通常打平;从不作为主打指标。fps 是 Migo 的*可控*
+- **一致性与内存。** Migo 只打包一套运行时 → 所有设备行为一致;
+  WebView 则随 OEM/系统/版本漂移。Migo 随 App 打包、版本由宿主钉定;WebView 随系统
+  更新,版本不由宿主决定。内存占用有可测量的下降。
+- **效率。** 冷启动(游戏就绪)、PSS 内存、CPU、能耗、体积。
+- **帧率。** 通常打平。fps 是 Migo 的*可控*
   项(可调,例如为省电封顶到 30),与能耗一并看。
 
-### 测量数据来源(系统级、与 App 无关;已披露)
+### 测量数据来源(系统级、与 App 无关)
 
 每个头条指标都从 Android 系统读取,而非 App 的自我上报。fps 采用**分层**数据源,
 每行记录在 `fps_source` 字段中:
@@ -62,12 +58,10 @@ tests/       parse.py, compare.py and cpu_clusters.py tests
 
 ## 测试纪律
 
-**[MEASURING.md](MEASURING.md) —— 怎么在这里取数而不骗自己。** 十六个陷阱,每一个都已经
-让这个仓库付出过代价:一个发布错的数字,或者白干一天。重新测量之前先读它。
+**[MEASURING.md](MEASURING.md) —— 测量方法与十六个需要避免的错误。** 重新测量之前先读它。
 
 
 - WebView 基线用的是**现代**壳(compileSdk 34)—— 绝不用老旧模板。
-- 优先展示一致性/内存;诚实报告 fps(它是打平的)。
 - 每一行结果都带**溯源信息**:migo 版本、设备、WebView 版本、harness
   版本、时间戳、`fps_source`。结果都绑定到确切的 Migo 版本(可审计性)。
 
@@ -80,7 +74,7 @@ python3 scripts/parse.py --header-only > out/results.csv
 bash scripts/run.sh --runtime webview --game bunnymark --device <SERIAL> --duration 60 --cold-runs 3
 # Migo (pin a version: local dev AAR, a release tag, or a git sha):
 bash scripts/run.sh --runtime migo --game bunnymark --device <SERIAL> --duration 60 --cold-runs 3 \
-     --migo-aar local:$HOME/wkspace/migo/platforms/android/dist/migo-release.aar
+     --migo-aar release-tag:v0.9.20
 column -t -s, out/results.csv
 ```
 
